@@ -1,13 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { energyAt, warnings, LOW, type MealPt, type Size } from "@/components/module/teach2";
-import { Cursor, path, prog, useSeconds } from "../kit";
+import { useStill } from "../kit";
 
 /*
-  Jamie's day from big idea 5, playing by itself with the module's own energy
-  model and warnings: meals are dragged in from the tray, dinner is moved
-  earlier and made smaller, and the warnings clear one by one.
+  Jamie's day from lesson 5, playing by itself with the module's own energy
+  model and warnings. React only re-renders at the five moments the day
+  changes; the pointer, the dragged food, the moving dinner and the energy
+  curve are all tweened by framer-motion, so it runs smoothly.
 */
 
 const W = 860;
@@ -31,36 +33,66 @@ const ART = { focused: "/art/jamie-focused.webp", tired: "/art/jamie-tired.webp"
 const TRACK_Y = 360;
 const LOOP = 15;
 
+type Day = { bfast: boolean; snack: boolean; dinnerT: number; dinner: Size; chip: boolean };
+const START: Day = { bfast: false, snack: false, dinnerT: 21.5, dinner: "L", chip: false };
+const FINAL: Day = { bfast: true, snack: true, dinnerT: 19.5, dinner: "M", chip: false };
+const EVENTS: [number, Partial<Day>][] = [
+  [2.3, { bfast: true }],
+  [4.7, { snack: true }],
+  [6.2, { dinnerT: 19.5 }],
+  [7.3, { chip: true }],
+  [7.9, { dinner: "M" }],
+  [9.3, { chip: false }],
+];
+
+// pointer keyframes: [time, x, y]
+const KEYS: [number, number, number][] = [
+  [0, 700, 520],
+  [0.8, 315, 40],
+  [1.2, 315, 40],
+  [2.2, X(8), TRACK_Y + 40],
+  [2.7, X(8), TRACK_Y + 40],
+  [3.3, 100, 40],
+  [3.6, 100, 40],
+  [4.6, X(16.25), TRACK_Y + 40],
+  [5.2, X(16.25), TRACK_Y + 40],
+  [6.0, X(21.5), TRACK_Y + 40],
+  [6.2, X(21.5), TRACK_Y + 40],
+  [7.2, X(19.5), TRACK_Y + 40],
+  [7.6, X(19.5) + 110, TRACK_Y + 130],
+  [7.9, X(19.5) + 110, TRACK_Y + 130],
+  [8.8, 760, 560],
+  [LOOP, 760, 560],
+];
+const times = KEYS.map((k) => k[0] / LOOP);
+const span = (a: number, b: number) => KEYS.map((k) => (k[0] > a && k[0] < b ? 1 : 0));
+
+function useDay(): Day {
+  const still = useStill();
+  const [day, setDay] = useState<Day>(still ? FINAL : START);
+  useEffect(() => {
+    if (still) return;
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      setDay(START);
+      timers = EVENTS.map(([at, patch]) => setTimeout(() => setDay((d) => ({ ...d, ...patch })), at * 1000));
+      timers.push(setTimeout(run, LOOP * 1000));
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  }, [still]);
+  return day;
+}
+
 export function AutoJamie() {
-  const t = useSeconds({ loop: LOOP, stillAt: 12 });
-
-  // the script
-  const meals: MealPt[] = [{ id: "lunch", t: 12.5, size: "M" }];
-  const dinnerT = 21.5 - 2 * prog(t, 6.2, 7.2);
-  meals.push({ id: "dinner", t: dinnerT, size: t >= 7.9 ? "M" : "L" });
-  if (t >= 2.3) meals.push({ id: "bfast", t: 8, size: "M" });
-  if (t >= 4.7) meals.push({ id: "snack", t: 16.25, size: "S" });
-
-  const cur = path(t, [
-    [0, 700, 520],
-    [0.8, 315, 40],
-    [1.2, 315, 40],
-    [2.2, X(8), TRACK_Y + 40],
-    [2.7, X(8), TRACK_Y + 40],
-    [3.3, 100, 40],
-    [3.6, 100, 40],
-    [4.6, X(16.25), TRACK_Y + 40],
-    [5.2, X(16.25), TRACK_Y + 40],
-    [6.0, X(21.5), TRACK_Y + 40],
-    [6.2, X(21.5), TRACK_Y + 40],
-    [7.2, X(19.5), TRACK_Y + 40],
-    [7.6, X(19.5) + 120, TRACK_Y + 140],
-    [7.9, X(19.5) + 120, TRACK_Y + 140],
-    [8.8, 760, 560],
-  ]);
-  const down = (t > 1.05 && t < 2.3) || (t > 3.5 && t < 4.7) || (t > 6.1 && t < 7.25) || (t > 7.75 && t < 7.95);
-  const ghost: Size | null = t > 1.1 && t < 2.3 ? "M" : t > 3.55 && t < 4.7 ? "S" : null;
-
+  const still = useStill();
+  const day = useDay();
+  const meals: MealPt[] = [
+    { id: "lunch", t: 12.5, size: "M" },
+    { id: "dinner", t: day.dinnerT, size: day.dinner },
+    ...(day.bfast ? [{ id: "bfast", t: 8, size: "M" as Size }] : []),
+    ...(day.snack ? [{ id: "snack", t: 16.25, size: "S" as Size }] : []),
+  ];
   const ws = warnings(meals);
   const has = (id: string) => ws.some((w) => w.id === id || w.id.startsWith(id));
   const moments = [
@@ -71,12 +103,12 @@ export function AutoJamie() {
   ];
   let d = "";
   for (let h = 7; h <= 24; h += 0.25) d += `${d ? "L" : "M"}${X(h).toFixed(1)},${(300 - energyAt(h, meals) * 130).toFixed(1)} `;
+  const loopT = { duration: LOOP, times, repeat: Infinity, ease: "easeInOut" as const };
 
   return (
     <div className="relative" style={{ width: W, height: 640 }}>
-      {/* tray */}
       {TRAY.map((c) => (
-        <div key={c.k} className="absolute flex items-center gap-3 rounded-2xl bg-tray px-4 py-2.5 shadow-[0_8px_20px_-12px_rgba(60,20,10,.45)] ring-1 ring-line" style={{ left: c.x, top: 0, width: 200 }}>
+        <div key={c.k} className="card absolute flex items-center gap-3 rounded-2xl px-4 py-2.5" style={{ left: c.x, top: 0, width: 200 }}>
           <img src={FOOD[c.k]} alt="" className="illus h-12 w-12 object-contain" />
           <span>
             <span className="block text-[17px] font-semibold leading-tight">{NAME[c.k]}</span>
@@ -85,24 +117,22 @@ export function AutoJamie() {
         </div>
       ))}
 
-      {/* Jamie at four moments */}
       {moments.map((m) => (
         <div key={m.id} className="absolute -translate-x-1/2" style={{ left: X(m.at), top: 92 }}>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.img key={m.ok ? "ok" : "no"} src={m.ok ? m.good : m.bad} alt={`${m.label}: ${m.ok ? "doing well" : "struggling"}`} className="illus h-[74px] w-auto" initial={{ opacity: 0, y: 8, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35 }} />
+            <motion.img key={m.ok ? "ok" : "no"} src={m.ok ? m.good : m.bad} alt={`${m.label}: ${m.ok ? "doing well" : "struggling"}`} className="illus h-[74px] w-auto" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }} />
           </AnimatePresence>
-          <motion.span className={`absolute -right-3 top-0 grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold text-white ${m.ok ? "bg-ok" : "bg-wrong"}`} key={String(m.ok)} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>
+          <motion.span key={String(m.ok)} className={`absolute -right-3 top-0 grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold text-white ${m.ok ? "bg-ok" : "bg-wrong"}`} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>
             {m.ok ? "✓" : "!"}
           </motion.span>
         </div>
       ))}
 
-      {/* energy */}
       <svg className="absolute left-0 top-0" width={W} height={340}>
         <rect x={PAD} y={170} width={W - 2 * PAD} height={132} rx={10} fill="#efe5d3" />
         <line x1={PAD} x2={W - PAD} y1={300 - LOW * 130} y2={300 - LOW * 130} stroke="var(--red)" strokeDasharray="5 6" strokeWidth="1.5" />
-        <path d={d + `L${X(24)},302 L${X(7)},302 Z`} fill="color-mix(in srgb, var(--carb) 22%, transparent)" />
-        <path d={d} fill="none" stroke="var(--carb)" strokeWidth="3.2" strokeLinejoin="round" />
+        <motion.path initial={false} animate={{ d: d + `L${X(24)},302 L${X(7)},302 Z` }} transition={{ duration: 0.7, ease: "easeInOut" }} fill="color-mix(in srgb, var(--carb) 22%, transparent)" />
+        <motion.path initial={false} animate={{ d }} transition={{ duration: 0.7, ease: "easeInOut" }} fill="none" stroke="var(--carb)" strokeWidth="3.2" strokeLinejoin="round" />
         <text x={PAD + 8} y={326} fontSize="13" fill="#76645a">
           Jamie&rsquo;s energy
         </text>
@@ -111,17 +141,16 @@ export function AutoJamie() {
         </text>
       </svg>
 
-      {/* the day */}
-      <div className="absolute rounded-2xl bg-tray ring-1 ring-line" style={{ left: PAD, top: TRACK_Y - 20, width: W - 2 * PAD, height: 120 }} />
+      <div className="absolute rounded-2xl bg-tray" style={{ left: PAD, top: TRACK_Y - 20, width: W - 2 * PAD, height: 120, boxShadow: "inset 0 0 0 1px rgba(36,22,15,.08)" }} />
       {BLOCKS.map((b) => (
         <div key={b.from} className="absolute rounded-xl text-center text-[13px] font-semibold text-muted" style={{ left: X(b.from) + 2, width: X(b.to) - X(b.from) - 4, top: TRACK_Y - 12, height: 104, background: b.c }}>
           <span className="mt-1.5 block">{b.label}</span>
         </div>
       ))}
       {meals.map((m) => (
-        <motion.div key={m.id} className="absolute grid -translate-x-1/2 place-items-center" style={{ left: X(m.t), top: TRACK_Y + 40 - PX[m.size] / 2 }} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 18 }}>
+        <motion.div key={m.id} className="absolute top-0 grid place-items-center" style={{ top: TRACK_Y + 40, marginLeft: -36, width: 72 }} initial={{ left: X(m.t), scale: 0.3, opacity: 0, y: "-50%" }} animate={{ left: X(m.t), scale: 1, opacity: 1, y: "-50%" }} transition={{ left: { duration: 1, ease: "easeInOut" }, default: { type: "spring", stiffness: 420, damping: 18 } }}>
           <span className="absolute -top-6 whitespace-nowrap text-[13px] font-semibold tabular-nums">{fmt(m.t)}</span>
-          <motion.span className="grid place-items-center rounded-full bg-cream-2 shadow-[0_6px_14px_-6px_rgba(60,20,10,.5)]" animate={{ width: PX[m.size], height: PX[m.size] }} transition={{ type: "spring", stiffness: 300, damping: 18 }}>
+          <motion.span className="grid place-items-center rounded-full bg-cream-2 shadow-[0_6px_14px_-6px_rgba(60,20,10,.5)]" initial={false} animate={{ width: PX[m.size], height: PX[m.size] }} transition={{ type: "spring", stiffness: 300, damping: 18 }}>
             <img src={FOOD[m.size]} alt={NAME[m.size]} className="illus h-[86%] w-[86%] object-contain" />
           </motion.span>
         </motion.div>
@@ -131,18 +160,7 @@ export function AutoJamie() {
           {h === 7 ? "7am" : h === 13 ? "1pm" : ((h + 11) % 12) + 1}
         </span>
       ))}
-      {/* size chip shown when dinner is resized */}
-      {t > 7.3 && t < 9.2 && (
-        <motion.div className="absolute flex gap-1 rounded-full bg-cream-2 p-1 text-[13px] font-semibold" style={{ left: X(19.5) + 40, top: TRACK_Y + 120 }} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-          {(["S", "M", "L"] as Size[]).map((z) => (
-            <span key={z} className={`rounded-full px-2.5 py-0.5 ${(t >= 7.9 ? "M" : "L") === z ? "bg-ink text-white" : "text-ink/60"}`}>
-              {NAME[z]}
-            </span>
-          ))}
-        </motion.div>
-      )}
 
-      {/* warnings */}
       <ul className="absolute grid gap-1.5" style={{ left: PAD, top: TRACK_Y + 150, width: W - 2 * PAD }}>
         <AnimatePresence initial={false}>
           {ws.slice(0, 3).map((w) => (
@@ -160,8 +178,29 @@ export function AutoJamie() {
         </AnimatePresence>
       </ul>
 
-      {ghost && <img src={FOOD[ghost]} alt="" className="illus pointer-events-none absolute z-40 h-14 w-14 object-contain opacity-90" style={{ left: cur.x - 20, top: cur.y - 20 }} />}
-      <Cursor x={cur.x} y={cur.y} down={down} visible={t < 8.8} />
+      {!still && (
+        <>
+          {/* dragged foods follow the pointer */}
+          <motion.img src={FOOD.M} alt="" className="illus pointer-events-none absolute left-0 top-0 z-40 h-14 w-14 object-contain" animate={{ x: KEYS.map((k) => k[1] - 20), y: KEYS.map((k) => k[2] - 20), opacity: span(1.1, 2.3) }} transition={loopT} />
+          <motion.img src={FOOD.S} alt="" className="illus pointer-events-none absolute left-0 top-0 z-40 h-14 w-14 object-contain" animate={{ x: KEYS.map((k) => k[1] - 20), y: KEYS.map((k) => k[2] - 20), opacity: span(3.55, 4.7) }} transition={loopT} />
+          <motion.svg width="30" height="34" viewBox="0 0 30 34" className="pointer-events-none absolute left-0 top-0 z-50" animate={{ x: KEYS.map((k) => k[1]), y: KEYS.map((k) => k[2]), opacity: KEYS.map((k) => (k[0] >= 8.8 ? 0 : 1)) }} transition={loopT}>
+            <path d="M4 3 L4 26 L10 20.5 L14.5 30 L19 28 L14.6 18.8 L22.5 18.5 Z" fill="#24160f" stroke="#fffaf1" strokeWidth="2.2" strokeLinejoin="round" />
+          </motion.svg>
+        </>
+      )}
+
+      {/* size control, shown while dinner is being changed */}
+      <AnimatePresence>
+        {day.chip && (
+          <motion.div key="size" className="absolute flex gap-1 rounded-full bg-cream-2 p-1 text-[13px] font-semibold" style={{ left: X(19.5) + 40, top: TRACK_Y + 120 }} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            {(["S", "M", "L"] as Size[]).map((z) => (
+              <span key={z} className={`rounded-full px-2.5 py-0.5 ${day.dinner === z ? "bg-ink text-white" : "text-ink/60"}`}>
+                {NAME[z]}
+              </span>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

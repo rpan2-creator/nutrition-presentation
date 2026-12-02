@@ -8,6 +8,7 @@ import { IDEA_SCENES } from "@/components/home/BigIdeas";
 import { MODULE_URL } from "./content";
 import { At, EASE, GrowBar, prog, useCount, useOn, useSeconds, useStill } from "./kit";
 import { Ballet } from "./auto/Ballet";
+import { LessonScenes } from "./auto/LessonScenes";
 import { AutoJamie } from "./auto/AutoJamie";
 import { AutoAB } from "./auto/AutoAB";
 import { BoDemo, BucketDemo, ContiguityDemo, FeedbackDemo, PretrainDemo, SegmentDemo, Tile, WorkedDemo } from "./auto/Tiles";
@@ -60,30 +61,6 @@ function S1() {
 
 /* ───────────── 2 · Problem, target learners, domain ───────────── */
 
-function LessonStack() {
-  const still = useStill();
-  return (
-    <div className="relative h-[640px] overflow-hidden rounded-[28px]">
-      {IDEA.map((s, i) => (
-        <motion.div
-          key={s.n}
-          className="absolute inset-x-0 h-[660px] px-7 pt-5 will-change-transform"
-          style={{ background: s.bg, color: s.fg, boxShadow: "0 -16px 30px -22px rgba(46,27,18,.5)" }}
-          initial={still ? false : { y: 680 }}
-          animate={{ y: i * 128 }}
-          transition={{ delay: 0.5 + i * 0.4, duration: 0.8, ease: EASE }}
-        >
-          <p className="text-[16px] font-semibold opacity-70">Lesson {s.n}</p>
-          <div className="flex items-baseline gap-3">
-            <span className="font-giant text-[58px] tracking-[-0.02em]">{s.word}</span>
-            <span className="text-[19px] font-semibold opacity-80">{s.title}</span>
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
 function S2() {
   return (
     <div className={`relative grid h-full w-full grid-cols-[1fr_520px] gap-14 ${pad}`}>
@@ -117,7 +94,7 @@ function S2() {
       </div>
       <div>
         <p className="mb-3 text-[20px] font-semibold">One unit, five lessons</p>
-        <LessonStack />
+        <LessonScenes />
         <p className="mt-2 text-[14px] text-muted">In the module, each lesson is called a &ldquo;big idea&rdquo;.</p>
       </div>
     </div>
@@ -135,7 +112,6 @@ const GOALS: { goal: string; kcs: [string, KcType][]; items: [string, string][] 
   { goal: "compare foods by nutrients per calorie and by fat type", kcs: [["Same calories, different nutrients", "concept"], ["Saturated vs unsaturated fat", "fact"]], items: [["Q7", "applied"], ["Q8", "fact"]] },
   { goal: "plan when to eat and drink around a day's schedule", kcs: [["Timing for what comes next", "principle"], ["Water through the day", "skill"]], items: [["Q6", "applied"], ["Q10", "applied"]] },
 ];
-const ITEM_C: Record<string, string> = { fact: "#76645a", applied: "#4f7a2b", written: "#c8402a" };
 
 function S3() {
   const n = useCount(2100, 2.2);
@@ -687,10 +663,10 @@ function S11() {
             <p className="text-[16px] leading-snug text-muted">37 consented and started; 32 finished, 16 per version. 5 left, all in B (4 during the lessons, 1 before the pre-check). Groups started equal: pre-check 72% vs 69%, p = .47.</p>
           </At>
         </div>
-        <div className="grid content-start gap-6">
-          <div className="rounded-[22px] bg-night px-6 pb-6 pt-5 text-porcelain">
+        <div className="grid content-start gap-4">
+          <div className="rounded-[22px] bg-night px-6 pb-5 pt-4 text-porcelain">
             <p className="text-[16px] font-semibold text-porcelain/60">Every learner, about 45 minutes, online</p>
-            <div className="mt-5 grid gap-3">
+            <div className="mt-3 grid gap-2">
               {FLOW.map((f, i) => (
                 <div key={f} className="flex items-center gap-4">
                   <motion.span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[16px] font-bold" animate={{ backgroundColor: dot === i ? "#e9b949" : "rgba(255,255,255,0.1)", color: dot === i ? "#24160f" : "#f4ecdd", scale: dot === i ? 1.12 : 1 }}>
@@ -702,10 +678,12 @@ function S11() {
             </div>
           </div>
           <At at={1.4} className="card rounded-[22px] px-6 py-4">
-            <p className="text-[15px] font-semibold text-muted">Assignment</p>
-            <p className="mt-1 text-[18px] leading-snug">Each new learner went to the version with fewer people (finished plus active), so the group depended on arrival time, not on who they were.</p>
-            <p className="mt-3 text-[15px] font-semibold text-muted">Measures</p>
-            <p className="mt-1 text-[18px] leading-snug">Pre/post gain on 9 auto-scored items, factual vs applied subscores, item 9 rated by two raters, every click and minute logged, a 6-item survey</p>
+            <p className="text-[14px] font-semibold text-muted">Assignment</p>
+            <p className="mt-1 text-[16px] leading-snug">Each new learner went to the version with fewer people (finished plus active), so the group depended on arrival time, not on who they were.</p>
+            <p className="mt-2 text-[14px] font-semibold text-muted">Measures</p>
+            <p className="mt-1 text-[16px] leading-snug">Pre/post gain on 9 auto-scored items, factual vs applied subscores, item 9 rated by two raters, every click and minute logged, a 6-item survey</p>
+            <p className="mt-2 text-[14px] font-semibold text-muted">Data check</p>
+            <p className="mt-1 text-[16px] leading-snug">No test item was skipped. 6 sessions were rushed or interrupted (module under 10 min, median test item under 6 s, or session over 4 h), 3 per group. We report all 32 and re-check without them.</p>
           </At>
         </div>
       </div>
@@ -715,161 +693,139 @@ function S11() {
 
 /* ───────────── 12 · Results ───────────── */
 
-const IND = {
-  A: [[5, 7], [6, 9], [8, 8], [8, 8], [6, 6], [6, 7], [6, 7], [9, 9], [5, 8], [7, 8], [6, 7], [6, 4], [7, 9], [7, 9], [5, 5], [7, 8]],
-  B: [[6, 6], [7, 8], [5, 7], [8, 9], [6, 8], [7, 7], [6, 5], [5, 8], [7, 7], [7, 6], [7, 6], [4, 9], [8, 8], [5, 8], [4, 7], [7, 7]],
-};
-function Slope({ at }: { at: number }) {
+function Dumbbell({ pre, post, color, at, lo = 60, hi = 90, fmt = (v: number) => String(v) }: { pre: number; post: number; color: string; at: number; lo?: number; hi?: number; fmt?: (v: number) => string }) {
   const run = useOn(at);
-  const W = 520;
-  const H = 400;
-  const y = (p: number) => 34 + (1 - (p - 40) / 60) * (H - 84);
-  const groups = [
-    { k: "A" as const, x0: 70, x1: 210, c: A_C, m: [72, 83], g: "+10" },
-    { k: "B" as const, x0: 320, x1: 460, c: B_C, m: [69, 81], g: "+12" },
-  ];
+  const X = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+  const ticks = Array.from({ length: Math.floor((hi - lo) / 10) + 1 }, (_, i) => lo + i * 10);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
-      {[40, 60, 80, 100].map((p) => (
-        <g key={p}>
-          <line x1={40} x2={W - 10} y1={y(p)} y2={y(p)} stroke="#e2d3b9" />
-          <text x={34} y={y(p) + 5} textAnchor="end" fontSize="14" fill="#76645a">
-            {p}%
-          </text>
-        </g>
+    <div className="relative mx-10 h-[42px]">
+      <div className="absolute inset-x-0 top-1/2 h-px bg-ink/15" />
+      {ticks.map((v) => (
+        <span key={v} className="absolute top-[31px] -translate-x-1/2 text-[11px] text-muted/70" style={{ left: X(v) }}>
+          {v}
+        </span>
       ))}
-      {groups.map((g, gi) => (
-        <g key={g.k}>
-          <text x={(g.x0 + g.x1) / 2} y={18} textAnchor="middle" fontSize="18" fontWeight="700" fill={g.c}>
-            {g.k === "A" ? "A · read" : "B · self-explain"}
-          </text>
-          {IND[g.k].map(([a, b], i) => (
-            <motion.line key={i} x1={g.x0} x2={g.x1} y1={y((a / 9) * 100) + (i % 3) - 1} initial={false} animate={{ y2: run ? y((b / 9) * 100) + (i % 3) - 1 : y((a / 9) * 100), opacity: run ? 0.28 : 0 }} transition={{ duration: 0.9, delay: run ? gi * 0.3 + i * 0.02 : 0, ease: EASE }} stroke={g.c} strokeWidth={1.6} />
+      <motion.div className="absolute top-1/2 h-[8px] -translate-y-1/2 rounded-full" style={{ left: X(Math.min(pre, post)), background: color, opacity: 0.3 }} initial={false} animate={{ width: run ? `${(Math.abs(post - pre) / (hi - lo)) * 100}%` : "0%" }} transition={{ duration: 0.8, ease: EASE }} />
+      <span className="absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-porcelain" style={{ left: X(pre), borderColor: color }} />
+      <span className="absolute top-1/2 -translate-x-[calc(100%+14px)] -translate-y-1/2 text-[16px] text-muted" style={{ left: X(pre) }}>
+        {fmt(pre)}
+      </span>
+      <motion.span className="absolute top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: color }} initial={false} animate={{ left: run ? X(post) : X(pre) }} transition={{ duration: 0.8, ease: EASE }} />
+      <motion.span className="absolute top-1/2 -translate-y-1/2 pl-4 text-[18px] font-bold" initial={false} animate={{ left: run ? X(post) : X(pre), opacity: run ? 1 : 0 }} transition={{ duration: 0.8, ease: EASE }}>
+        {fmt(post)}
+      </motion.span>
+    </div>
+  );
+}
+
+type FRow = { label: string; sub?: string; est: number; lo: number; hi: number; color: string; strong?: boolean; gapBefore?: boolean };
+/** Estimates with 95% confidence intervals against a zero line. */
+function Forest({ rows, min, max, at, unit = "pts", step = 10 }: { rows: FRow[]; min: number; max: number; at: number; unit?: string; step?: number }) {
+  const run = useOn(at);
+  const X = (v: number) => `${((v - min) / (max - min)) * 100}%`;
+  const ticks: number[] = [];
+  for (let v = Math.ceil(min / step) * step; v <= max; v += step) ticks.push(v);
+  const f = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
+  return (
+    <div>
+      {rows.map((r, i) => (
+        <div key={r.label + (r.sub ?? "")} className={`grid grid-cols-[130px_1fr_175px] items-center gap-3 py-2 ${r.gapBefore ? "mt-3 border-t border-ink/15 pt-4" : ""}`}>
+          <span className="leading-tight">
+            <span className={`block text-[17px] ${r.strong ? "font-bold" : "font-semibold"}`} style={{ color: r.color }}>
+              {r.label}
+            </span>
+            {r.sub && <span className="block text-[13px] text-muted">{r.sub}</span>}
+          </span>
+          <div className="relative h-[30px]">
+            <div className="absolute inset-y-[-8px] w-[2px] -translate-x-1/2 bg-ink/40" style={{ left: X(0) }} />
+            <motion.div className="absolute top-1/2 h-[6px] -translate-y-1/2 rounded-full" style={{ background: r.color, opacity: 0.35 }} initial={false} animate={run ? { left: X(r.lo), width: `${((r.hi - r.lo) / (max - min)) * 100}%` } : { left: X(r.est), width: "0%" }} transition={{ duration: 0.8, delay: i * 0.12, ease: EASE }} />
+            <motion.span className="absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-porcelain" style={{ left: X(r.est), background: r.color }} initial={false} animate={{ scale: run ? 1 : 0 }} transition={{ delay: i * 0.12, type: "spring", stiffness: 400, damping: 18 }} />
+          </div>
+          <span className="whitespace-nowrap text-[16px] tabular-nums">
+            <b>{f(r.est)}</b> <span className="text-muted">[{f(r.lo)}, {f(r.hi)}]</span>
+          </span>
+        </div>
+      ))}
+      <div className="grid grid-cols-[130px_1fr_175px] gap-3">
+        <span />
+        <div className="relative h-5">
+          {ticks.map((v) => (
+            <span key={v} className={`absolute -translate-x-1/2 text-[12px] ${v === 0 ? "font-bold text-ink" : "text-muted"}`} style={{ left: X(v) }}>
+              {v > 0 ? `+${v}` : v}
+            </span>
           ))}
-          <motion.line x1={g.x0} x2={g.x1} y1={y(g.m[0])} initial={false} animate={{ y2: run ? y(g.m[1]) : y(g.m[0]), opacity: run ? 1 : 0 }} transition={{ duration: 1, delay: run ? 0.5 + gi * 0.3 : 0, ease: EASE }} stroke={g.c} strokeWidth={6} strokeLinecap="round" />
-          <motion.g initial={false} animate={{ opacity: run ? 1 : 0 }} transition={{ delay: run ? 1.2 + gi * 0.3 : 0 }}>
-            <text x={g.x0 - 10} y={y(g.m[0]) + 6} textAnchor="end" fontSize="20" fontWeight="700" fill={g.c}>
-              {g.m[0]}
-            </text>
-            <text x={g.x1 + 10} y={y(g.m[1]) + 6} fontSize="20" fontWeight="700" fill={g.c}>
-              {g.m[1]}
-            </text>
-            <text x={(g.x0 + g.x1) / 2} y={y((g.m[0] + g.m[1]) / 2) - 18} textAnchor="middle" fontSize="22" fontWeight="800" fill={g.c}>
-              {g.g} pts
-            </text>
-          </motion.g>
-          <text x={g.x0} y={H - 16} textAnchor="middle" fontSize="15" fill="#76645a">
-            pre
-          </text>
-          <text x={g.x1} y={H - 16} textAnchor="middle" fontSize="15" fill="#76645a">
-            post
-          </text>
-        </g>
-      ))}
-    </svg>
+        </div>
+        <span className="text-[12px] text-muted">{unit}, 95% CI</span>
+      </div>
+    </div>
   );
 }
 
 const RESULTS = [
-  { g: "A · read", n: 16, pre: 72, post: 83, gain: "+10 pts", p: "p = .011", c: A_C },
-  { g: "B · self-explain", n: 16, pre: 69, post: 81, gain: "+12 pts", p: "p = .030", c: B_C },
-  { g: "All", n: 32, pre: 71, post: 82, gain: "+11 pts", p: "p < .001", c: "#4f7a2b" },
+  { g: "A · read", n: 16, pre: 72, post: 83, gain: "+10", p: "p = .011", c: A_C },
+  { g: "B · self-explain", n: 16, pre: 69, post: 81, gain: "+12", p: "p = .030", c: B_C },
+  { g: "All", n: 32, pre: 70.5, post: 81.6, gain: "+11", p: "p < .001", c: "#4f7a2b" },
 ];
 
 function S12() {
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Head k="Results, 32 finishers" title="Both groups improved significantly. Neither improved more." size={52} />
-      <div className="mt-7 grid grid-cols-[1fr_520px] gap-12">
+      <Head k="Results, 32 finishers" title="Both groups improved. Writing did not add more." size={54} />
+      <div className="mt-7 grid grid-cols-[1fr_640px] gap-12">
         <div>
-          <div className="grid grid-cols-[210px_1fr_110px_150px] gap-x-4 border-b border-line pb-2 text-[16px] font-semibold text-muted">
+          <div className="grid grid-cols-[200px_1fr_80px_130px] gap-x-4 border-b border-line pb-2 text-[15px] font-semibold text-muted">
             <span>Group</span>
-            <span>Pre → post (% correct)</span>
+            <span>Pre → post, % correct (9 auto-scored items)</span>
             <span>Gain</span>
             <span>Within group</span>
           </div>
           {RESULTS.map((r, i) => (
-            <At key={r.g} at={0.3 + i * 0.5} x={-16} y={0} className={`grid grid-cols-[210px_1fr_110px_150px] items-center gap-x-4 py-4 ${i < 2 ? "border-b border-line/70" : ""}`}>
+            <At key={r.g} at={0.3 + i * 0.5} x={-16} y={0} className={`grid grid-cols-[200px_1fr_80px_130px] items-center gap-x-4 py-4 ${i < 2 ? "border-b border-line/70" : ""}`}>
               <span>
                 <span className="block text-[22px] font-bold" style={{ color: r.c }}>
                   {r.g}
                 </span>
                 <span className="text-[15px] text-muted">n = {r.n}</span>
               </span>
-              <Dumbbell pre={r.pre} post={r.post} color={r.c} at={0.5 + i * 0.5} />
+              <Dumbbell pre={r.pre} post={r.post} color={r.c} at={0.5 + i * 0.5} lo={60} hi={90} fmt={(v) => (Number.isInteger(v) ? `${v}` : v.toFixed(1))} />
               <span className="text-[24px] font-bold">{r.gain}</span>
-              <span className="w-fit rounded-full bg-ok-tint px-3 py-1 text-[18px] font-bold text-ok">{r.p}</span>
+              <span className="w-fit rounded-full bg-ok-tint px-3 py-1 text-[17px] font-bold text-ok">{r.p}</span>
             </At>
           ))}
-          <At at={2.2} className="mt-5 rounded-[22px] bg-night px-6 py-4 text-porcelain">
-            <p className="text-[24px] font-bold">A vs B: no difference, p = .82</p>
-            <p className="mt-1 text-[17px] text-porcelain/75">Welch t-test on each learner&rsquo;s gain. Same starting score, p = .47; comparing learners with the same pre-check gives the same answer.</p>
+          <At at={3.4} className="mt-5 rounded-[20px] bg-ok-tint px-5 py-3.5 text-[17px] leading-snug">
+            <b>Robust:</b> without the 6 rushed or interrupted sessions, the module gain holds (73% → 84%, p &lt; .001) and A vs B still shows no difference (p = .35).
           </At>
-          <At at={3.0} className="mt-4 text-[17px] leading-snug text-muted">
-            Ratings 4.4–4.6 of 5 in both groups; no survey item differed. Mental effort: A 4.1 vs B 3.6 (p = .10).
+          <At at={3.8} className="mt-3 text-[16px] leading-snug text-muted">
+            Ratings 4.4–4.6 of 5 in both groups; no survey item differed. Mental effort A 4.1 vs B 3.6 (p = .10).
           </At>
         </div>
-        <At at={0.9}>
-          <Slope at={1.0} />
-          <p className="mt-1 text-center text-[15px] text-muted">Thin lines: one learner each. Thick: group mean, % of 9 auto-scored items.</p>
+        <At at={1.4} className="card rounded-[26px] px-6 py-5">
+          <p className="text-[19px] font-bold">Gain in points, with 95% confidence interval</p>
+          <p className="mt-1 text-[15px] text-muted">If the bar clears zero, the gain is real.</p>
+          <div className="mt-4">
+            <Forest
+              at={1.6}
+              min={-15}
+              max={25}
+              rows={[
+                { label: "A · read", est: 10.4, lo: 2.8, hi: 18.1, color: A_C },
+                { label: "B · self-explain", est: 11.8, lo: 1.3, hi: 22.3, color: B_C },
+                { label: "All 32", est: 11.1, lo: 5.0, hi: 17.2, color: "#4f7a2b" },
+                { label: "B − A", sub: "Welch p = .82", est: 1.4, lo: -11.1, hi: 13.9, color: "#76645a", strong: true, gapBefore: true },
+              ]}
+            />
+          </div>
+          <p className="mt-4 rounded-2xl bg-night px-4 py-3 text-[16px] leading-snug text-porcelain">
+            B − A crosses zero: no difference. The interval also rules out a benefit from writing larger than about 14 points. Groups started equal (p = .47).
+          </p>
         </At>
       </div>
-    </div>
-  );
-}
-function Dumbbell({ pre, post, color, at }: { pre: number; post: number; color: string; at: number }) {
-  const run = useOn(at);
-  const X = (v: number) => `${((v - 60) / 30) * 100}%`;
-  return (
-    <div className="relative mx-10 h-[40px]">
-      <div className="absolute inset-x-0 top-1/2 h-px bg-ink/15" />
-      {[60, 70, 80, 90].map((v) => (
-        <span key={v} className="absolute top-[30px] -translate-x-1/2 text-[11px] text-muted/70" style={{ left: X(v) }}>
-          {v}
-        </span>
-      ))}
-      <motion.div className="absolute top-1/2 h-[8px] -translate-y-1/2 rounded-full" style={{ left: X(pre), background: color, opacity: 0.3 }} initial={false} animate={{ width: run ? `${((post - pre) / 30) * 100}%` : "0%" }} transition={{ duration: 0.8, ease: EASE }} />
-      <span className="absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-porcelain" style={{ left: X(pre), borderColor: color }} />
-      <span className="absolute top-1/2 -translate-x-[calc(100%+16px)] -translate-y-1/2 text-[16px] text-muted" style={{ left: X(pre) }}>
-        {pre}
-      </span>
-      <motion.span className="absolute top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: color }} initial={false} animate={{ left: run ? X(post) : X(pre) }} transition={{ duration: 0.8, ease: EASE }} />
-      <motion.span className="absolute top-1/2 -translate-y-1/2 pl-4 text-[18px] font-bold" initial={false} animate={{ left: run ? X(post) : X(pre), opacity: run ? 1 : 0 }} transition={{ duration: 0.8, ease: EASE }}>
-        {post}
-      </motion.span>
     </div>
   );
 }
 
 /* ───────────── 13 · Where the gain came from ───────────── */
 
-function PrePost({ label, a, b, at, note }: { label: string; a: [number, number]; b: [number, number]; at: number; note: string }) {
-  const run = useOn(at);
-  const rows: [string, [number, number], string][] = [
-    ["A", a, A_C],
-    ["B", b, B_C],
-  ];
-  return (
-    <div>
-      <p className="text-[20px] font-bold">{label}</p>
-      {rows.map(([v, [pre, post], c]) => (
-        <div key={v} className="mt-1.5 grid grid-cols-[24px_1fr_96px] items-center gap-2">
-          <span className="text-[16px] font-bold" style={{ color: c }}>
-            {v}
-          </span>
-          <div className="relative h-[16px] rounded-md bg-ink/[0.07]">
-            <motion.div className="absolute inset-y-0 left-0 rounded-md" style={{ background: c }} initial={false} animate={{ width: run ? `${post}%` : "0%" }} transition={{ duration: 0.9, ease: EASE }} />
-            <motion.div className="absolute -inset-y-1 w-[3px] rounded bg-porcelain ring-1 ring-ink" initial={false} animate={{ left: run ? `${pre}%` : "0%" }} transition={{ duration: 0.9, ease: EASE }} />
-          </div>
-          <span className="text-[16px] font-semibold tabular-nums">
-            {pre} → {post}%
-          </span>
-        </div>
-      ))}
-      <p className="mt-1 text-[15px] text-muted">{note}</p>
-    </div>
-  );
-}
 const TASKS = [
   { t: "Jamie's exam breakfast", a: 97 },
   { t: "Which one lasts?", a: 74 },
@@ -884,53 +840,73 @@ const TASKS = [
 ];
 
 function S13() {
-  const run = useOn(2.6);
+  const run = useOn(3.0);
+  const sub = [
+    { k: "Factual", g: "A", pre: 52, post: 83, p: "p = .005", c: A_C },
+    { k: "Factual", g: "B", pre: 50, post: 77, p: "p = .041", c: B_C },
+    { k: "Applied", g: "A", pre: 82, post: 82, p: "n.s.", c: A_C },
+    { k: "Applied", g: "B", pre: 78, post: 82, p: "n.s.", c: B_C },
+  ];
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Head k="Where the gain came from" title="Facts moved. Applied items barely did." size={52} />
-      <div className="mt-7 grid grid-cols-[430px_1fr_440px] gap-9">
-        <div className="grid content-start gap-5">
-          <At at={0.3}>
-            <PrePost label="Factual items (Q2, Q3, Q8)" a={[52, 83]} b={[50, 77]} at={0.4} note="Wilcoxon within group: A +31 pts (p = .005), B +27 pts (p = .041)" />
-          </At>
-          <At at={0.9}>
-            <PrePost label="Applied items (Q1, Q4–7, Q10)" a={[82, 82]} b={[78, 82]} at={1.0} note="A +0, B +4 pts; neither significant. Started near 80%." />
-          </At>
-          <At at={1.5} className="card rounded-[20px] px-5 py-3.5 text-[17px]">
-            <p className="text-[15px] font-semibold text-muted">Biggest single items</p>
+      <Head k="Where the gain came from" title="Facts moved a lot. Applied items barely moved." size={52} />
+      <div className="mt-6 grid grid-cols-[460px_600px_1fr] gap-8">
+        <div>
+          <p className="text-[15px] font-semibold text-muted">Pre → post, % correct</p>
+          {sub.map((r, i) => (
+            <At key={r.k + r.g} at={0.3 + i * 0.3} x={-12} y={0} className={`grid grid-cols-[150px_1fr_60px] items-center gap-2 py-2.5 ${i === 2 ? "mt-2 border-t border-line pt-4" : ""}`}>
+              <span className="leading-tight">
+                <span className="block text-[16px] font-bold">{r.k}</span>
+                <span className="whitespace-nowrap text-[14px] font-bold" style={{ color: r.c }}>
+                  {r.g === "A" ? "A · read" : "B · self-explain"}
+                </span>
+              </span>
+              <Dumbbell pre={r.pre} post={r.post} color={r.c} at={0.4 + i * 0.3} lo={40} hi={90} />
+              <span className={`text-[14px] font-semibold ${r.p === "n.s." ? "text-muted" : "text-ok"}`}>{r.p}</span>
+            </At>
+          ))}
+          <At at={1.8} className="card mt-3 rounded-[18px] px-4 py-3 text-[16px]">
+            <p className="text-[14px] font-semibold text-muted">Single items, all 32</p>
             <span className="mt-1 flex justify-between"><span>Which vitamins are stored</span><b>38 → 88%</b></span>
             <span className="flex justify-between"><span>Calories per gram</span><b>50 → 84%</b></span>
             <span className="flex justify-between text-red-2"><span>Foods with several roles</span><b>47 → 50%</b></span>
+            <span className="flex justify-between text-muted"><span>Q1 snack (post version harder)</span><b>94 → 69%</b></span>
           </At>
         </div>
-        <At at={1.9} className="flex flex-col rounded-[26px] bg-night p-7 text-porcelain">
-          <p className="text-[17px] font-semibold text-[#e9b949]">Did writing help on applied items?</p>
-          <div className="mt-4 flex items-end gap-6">
-            <div>
-              <p className="text-[15px] text-porcelain/60">B, applied gain</p>
-              <p className="font-giant text-[96px] text-[#ff9b87]">+4</p>
-            </div>
-            <div>
-              <p className="text-[15px] text-porcelain/60">A, applied gain</p>
-              <p className="font-giant text-[96px]">+0</p>
-            </div>
+        <At at={1.2} className="card rounded-[26px] px-6 py-5">
+          <p className="text-[19px] font-bold">Did writing help? B − A, difference in gain</p>
+          <p className="mt-1 text-[15px] text-muted">All 32 learners, and again without the 6 rushed or interrupted sessions.</p>
+          <div className="mt-4">
+            <Forest
+              at={1.5}
+              min={-40}
+              max={30}
+              step={20}
+              rows={[
+                { label: "Factual", sub: "all 32", est: -4.2, lo: -35.2, hi: 26.8, color: "#76645a" },
+                { label: "Factual", sub: "26, cleaned", est: -10.3, lo: -38.0, hi: 17.5, color: "#a58a7c" },
+                { label: "Applied", sub: "all 32", est: 4.2, lo: -9.3, hi: 17.7, color: B_C, gapBefore: true },
+                { label: "Applied", sub: "26, cleaned", est: -2.6, lo: -15.4, hi: 10.3, color: "#e08a76" },
+              ]}
+            />
           </div>
-          <p className="mt-2 text-[20px] leading-snug">The direction we predicted, but <b>p = .53</b> (Welch, d = 0.23). Our data cannot show that self-explanation improved applied understanding.</p>
-          <p className="mt-3 text-[16px] leading-snug text-porcelain/65">Per item, B&rsquo;s clearest edge was protein and fiber per 200 kcal (Q7): +26 vs +12 pts. Item 9, the written explanation, is the most direct test and is being scored by two raters.</p>
+          <p className="mt-4 rounded-2xl bg-night px-4 py-3 text-[16px] leading-snug text-porcelain">
+            On applied items B gained 4 points more, the direction we predicted, but the interval crosses zero (p = .53) and the edge turns to −3 without the flagged sessions. The data are <b>consistent with</b> a small benefit; they <b>do not show</b> one.
+          </p>
         </At>
         <div>
-          <p className="text-[19px] font-bold">Try-it practice: right on the first try</p>
-          <div className="mt-3 grid gap-1.5">
+          <p className="text-[17px] font-bold">How learning happened: Try-it right on the first try</p>
+          <div className="mt-2 grid gap-1">
             {TASKS.map((tk, i) => (
-              <div key={tk.t} className={`grid grid-cols-[190px_1fr_44px] items-center gap-2 rounded-lg px-1.5 py-0.5 ${tk.hot ? "bg-wrong-tint" : ""}`}>
-                <span className={`text-[15.5px] ${tk.hot ? "font-bold text-red-2" : ""}`}>{tk.t}</span>
-                <GrowBar value={tk.a} color={tk.hot ? "var(--red)" : "var(--ok)"} run={run} delay={i * 0.05} height={12} />
-                <span className={`text-[15.5px] font-semibold tabular-nums ${tk.hot ? "text-red-2" : ""}`}>{tk.a}%</span>
+              <div key={tk.t} className={`grid grid-cols-[170px_1fr_40px] items-center gap-2 rounded-lg px-1.5 py-0.5 ${tk.hot ? "bg-wrong-tint" : ""}`}>
+                <span className={`text-[14.5px] ${tk.hot ? "font-bold text-red-2" : ""}`}>{tk.t}</span>
+                <GrowBar value={tk.a} color={tk.hot ? "var(--red)" : "var(--ok)"} run={run} delay={i * 0.05} height={11} />
+                <span className={`text-[14.5px] font-semibold tabular-nums ${tk.hot ? "text-red-2" : ""}`}>{tk.a}%</span>
               </div>
             ))}
           </div>
-          <At at={3.4} className="mt-3 rounded-[18px] bg-ok-tint px-4 py-3 text-[16px] leading-snug">
-            First-try accuracy predicts the post-check (<b>ρ = .41</b>), even after the pre-check (p = .018). Time and clicks do not. The second try fixed only 25% of misses.
+          <At at={3.6} className="mt-3 rounded-[18px] bg-ok-tint px-4 py-3 text-[15.5px] leading-snug">
+            First-try accuracy predicts the post-check (<b>ρ = .41</b>), even after the pre-check (p = .018); time and clicks do not. The two hardest tasks are the skills the CTA flagged.
           </At>
         </div>
       </div>
@@ -1016,10 +992,16 @@ function S14() {
   ];
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Head k="Prepare to be wrong" title="Why A ≈ B, and what we'd change" />
-      <div className="mt-7 grid grid-cols-2 gap-5">
+      <div className="grid gap-4">
+        <Head k="Prepare to be wrong" title="Why A ≈ B, and what we'd change" size={50} />
+        <div className="grid grid-cols-2 gap-5 text-[17px] leading-snug">
+          <p className="rounded-2xl bg-ok-tint px-4 py-2.5"><b>The data support:</b> the module improved learning in both groups, and the result holds after the data check.</p>
+          <p className="rounded-2xl bg-ink/[0.07] px-4 py-2.5"><b>They don&rsquo;t show:</b> an added benefit from writing, overall or on applied items.</p>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-4">
         {R.map((r, i) => (
-          <At key={r.h} at={0.3 + i * 0.5} className="card flex h-[300px] flex-col rounded-[26px] px-7 py-5">
+          <At key={r.h} at={0.3 + i * 0.5} className="card flex h-[258px] flex-col rounded-[26px] px-7 py-4">
             <div className="flex items-baseline gap-3">
               <span className="font-giant text-[50px] text-red">{i + 1}</span>
               <p className="text-[25px] font-bold leading-tight">{r.h}</p>

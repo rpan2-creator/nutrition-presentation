@@ -137,7 +137,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 3",
     script:
-      "Our participants match our target learners closely: 28 of 32 had no formal nutrition training, and most learned from social media or fitness. They skew a little older, with 13 graduate students. 37 consented and started and 32 finished, 16 per version; the five who left were all in B, four during the lessons. Each new learner went to the version with fewer people. Everyone took a 10-item pre-check, the module, a matched post-check and a short survey, and the site logged every step.",
+      "Our participants match our target learners closely: 28 of 32 had no formal nutrition training, and most learned from social media or fitness. They skew a little older, with 13 graduate students. 37 consented and started and 32 finished, 16 per version; the five who left were all in B, four during the lessons. Each new learner went to the version with fewer people. Everyone took a 10-item pre-check, the module, a matched post-check and a short survey, and the site logged every step. Nobody skipped a test item; six sessions were rushed or interrupted, three per group, so we report all 32 and re-check without them.",
     notes: ["Item 9 (written) is scored by two raters separately; the scores here use the 9 auto-scored items."],
   },
   {
@@ -148,18 +148,19 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 3",
     script:
-      "The module worked for both groups. Group A went from 72 to 83 percent, a significant gain, p = .011. Group B went from 69 to 81 percent, also significant, p = .030. But the two gains were not different, p = .82, and the groups started at the same level. So writing an explanation did not add learning beyond reading the expert's.",
-    notes: ["B's significance rests partly on one learner who went 4 → 9 over a 39-hour session; without them B = +9 pts, p = .054."],
+      "The module worked for both groups. Group A went from 72 to 83 percent, a significant gain, p = .011. Group B went from 69 to 81 percent, also significant, p = .030. On the right, both intervals clear zero, but the difference between them crosses zero, p = .82, and the groups started at the same level. This holds without the rushed sessions too. So writing an explanation did not add learning beyond reading the expert's, and the interval rules out a large benefit.",
+    notes: ["B's significance rests partly on one learner who went 4 → 9 over a 39-hour session; without them B = +9 pts, p = .054.", "Data check: 6 sessions flagged (module < 10 min, median test item < 6 s, or session > 4 h), 3 per group. Without them: all 73 → 84% (p < .001); A +14 (p = .002), B +9 (p = .065); B − A −5 pts (p = .35).", "Overall 70.5% → 81.6% (+11.1 pts, 95% CI 5.0 to 17.2). The analysis page rounds the start to 71%."],
   },
   {
     id: "gain",
+    notes: ["Applied without Q1 (its post version was harder): A +3.8, B +11.2, B − A +7.5 (p = .36); adjusting for the pre-check, +1.0 (p = .85); without the flagged sessions, 0.0.", "Q7 (protein and fiber per 200 kcal): A 69 → 81%, B 62 → 88%."],
     title: "Where the gain came from",
     seconds: 25,
     who: "R",
     steps: 1,
     rubric: "Part 3",
     script:
-      "Where did the gain come from? Factual items rose from 51 to 80 percent; which vitamins are stored went from 38 to 88. Applied items started at 80 and barely moved. On applied items B gained 4 points and A none: the direction we predicted, but p = .53, too small to call. The logs show how learning happened: getting a practice task right the first time predicted the post-check, even after the pre-check, and the hardest tasks were the ones our CTA flagged.",
+      "Where did the gain come from? Facts: both groups gained about 30 points; which vitamins are stored went from 38 to 88 percent. Applied items started near 80 and barely moved. On applied items B gained 4 points more than A, the direction we predicted, but the interval crosses zero and the edge disappears without the rushed sessions. So our data are consistent with a small benefit but do not show one. The logs show how learning happened: getting a practice task right the first time predicted the post-check, and the hardest tasks were the ones our CTA flagged.",
   },
   {
     id: "wrong",
@@ -169,7 +170,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 3",
     script:
-      "Why no difference? First, B wrote before feedback, so 58 percent of explanations defended a wrong answer, and those covered fewer of the expert's points. Second, explanations were short, about one sentence. Third, by KLI, self-explanation helps with principles, but our gains came from facts, and applied items started near 80 percent. And 16 per group only detects very large effects. B also had more undergraduates by chance; adjusting for it does not change the result. Next: explain after feedback, harder transfer items, and more learners.",
+      "What our data support is that the module improved learning; what they don't show is an added benefit from writing. Why not? First, B wrote before feedback, so 58 percent of explanations defended a wrong answer, and those covered fewer of the expert's points. Second, explanations were short, about one sentence. Third, by KLI, self-explanation helps with principles, but our gains came from facts, and applied items started near 80 percent. And 16 per group only detects very large effects. B also had more undergraduates by chance; adjusting for it does not change the result. Next: explain after feedback, harder transfer items, and more learners.",
   },
   {
     id: "thanks",
