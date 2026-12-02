@@ -51,8 +51,9 @@
   --color-fat: var(--fat);
   --color-fiber: var(--fiber);
   --color-wrong: var(--wrong);
-  --font-display: "Fraunces Variable", "Bricolage Grotesque Variable", Georgia, serif;
-  --font-serif: "Fraunces Variable", Georgia, serif;
+  /* presentation: sans-serif only */
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -74,15 +75,15 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "WONK" 0;
-  letter-spacing: -0.015em;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.02em;
 }
 .font-giant {
   font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 0.82;
+  font-variation-settings: "wdth" 80;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
 }
 
 /* White-background food photos melt into the page */

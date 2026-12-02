@@ -8,7 +8,7 @@ import { SlideView } from "./slides";
 import { Rail } from "./Chrome";
 import { useDeck, useKeys } from "./sync";
 
-const DARK = new Set([12]);
+const DARK = new Set([14]);
 const INTERACTIVE = "[data-demo],button,a,input,textarea,select,label,[role=button],[role=radio],[draggable=true]";
 
 /** Audience view: the slide, full screen. Click / space / → to advance. */
@@ -42,7 +42,7 @@ export function Deck() {
           {d.ready && (
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={slide}
+                key={`${slide}-${d.resets[slide] ?? 0}`}
                 className="absolute inset-0"
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}

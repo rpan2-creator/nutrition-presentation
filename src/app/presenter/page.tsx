@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { SLIDES, SPEAKERS, TOTAL_SECONDS } from "@/deck/content";
 import { Stage } from "@/deck/Stage";
 import { SlideView } from "@/deck/slides";
 import { useDeck, useKeys } from "@/deck/sync";
+import { StillCtx } from "@/deck/kit";
 
 const LIMIT = 7 * 60;
 const mmss = (s: number) => `${s < 0 ? "−" : ""}${Math.floor(Math.abs(s) / 60)}:${String(Math.floor(Math.abs(s)) % 60).padStart(2, "0")}`;
@@ -28,10 +29,14 @@ export default function Presenter() {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
+  const firstSlide = useRef<number | null>(null);
   useEffect(() => {
     setSlideAt(Date.now());
-    if (slide > 0) setStartAt((s) => s ?? Date.now());
-  }, [slide]);
+    if (!d.ready) return;
+    if (firstSlide.current === null) firstSlide.current = slide;
+    // the timer starts on the first page turn, not when the window opens
+    else if (slide !== firstSlide.current) setStartAt((s) => s ?? Date.now());
+  }, [slide, d.ready]);
 
   const elapsed = startAt ? (now - startAt) / 1000 : 0;
   const onSlide = now && slideAt ? Math.max(0, (now - slideAt) / 1000) : 0;
@@ -98,7 +103,9 @@ export default function Presenter() {
             <div className="aspect-video overflow-hidden rounded-xl ring-2 ring-red">
               <Stage>
                 <div className="pointer-events-none h-full w-full bg-porcelain text-ink">
-                  <SlideView index={slide} step={step} thumb />
+                  <StillCtx.Provider value={true}>
+                    <SlideView index={slide} step={step} thumb />
+                  </StillCtx.Provider>
                 </div>
               </Stage>
             </div>
@@ -110,7 +117,9 @@ export default function Presenter() {
                 {nextPos && (
                   <Stage>
                     <div className="pointer-events-none h-full w-full bg-porcelain text-ink">
-                      <SlideView key={`${nextPos.slide}-${nextPos.step}`} index={nextPos.slide} step={nextPos.step} thumb />
+                      <StillCtx.Provider value={true}>
+                        <SlideView key={`${nextPos.slide}-${nextPos.step}`} index={nextPos.slide} step={nextPos.step} thumb />
+                      </StillCtx.Provider>
                     </div>
                   </Stage>
                 )}
@@ -123,11 +132,9 @@ export default function Presenter() {
               <button onClick={d.prev} className="rounded-2xl bg-white/10 px-4 py-3 text-[16px] font-semibold hover:bg-white/15 active:scale-[.98]">
                 ← Back
               </button>
-              {meta.demo && (
-                <button onClick={() => d.reset(slide)} className="rounded-2xl border border-white/20 px-4 py-3 text-[15px] font-semibold hover:bg-white/10">
-                  Reset demo on screen (R)
-                </button>
-              )}
+              <button onClick={() => d.reset(slide)} className="rounded-2xl border border-white/20 px-4 py-3 text-[15px] font-semibold hover:bg-white/10">
+                Replay this slide on screen (R)
+              </button>
             </div>
           </div>
         </section>
@@ -150,26 +157,18 @@ export default function Presenter() {
           </div>
           <h1 className="mt-4 font-display text-[30px] font-semibold leading-tight md:text-[26px]">{meta.title}</h1>
 
-          {meta.cues && (
-            <ol className="mt-3 flex flex-wrap gap-2">
-              {meta.cues.map((c, i) => (
-                <li key={i} className={`rounded-full px-3 py-1 text-[14px] font-semibold ${i === step ? "bg-porcelain text-night" : i < step ? "bg-white/15 text-white/70" : "bg-white/5 text-white/40"}`}>
-                  {i + 1}. {c}
-                </li>
-              ))}
-            </ol>
-          )}
+          {meta.rubric && <p className="mt-1 text-[13px] text-white/50">Rubric {meta.rubric}</p>}
 
           <p className="mt-5 text-[26px] leading-[1.45] md:text-[23px]">{meta.script}</p>
 
-          {meta.demo && (
+          {meta.screen && (
             <div className="mt-6 rounded-2xl bg-white/[0.06] p-4">
-              <p className="text-[14px] font-bold text-[#e9b949]">Live demo: do it on the audience screen</p>
-              <ol className="mt-2 grid list-decimal gap-1.5 pl-5 text-[17px] leading-snug text-white/85">
-                {meta.demo.map((s, i) => (
-                  <li key={i}>{s}</li>
+              <p className="text-[14px] font-bold text-[#e9b949]">Plays on screen by itself</p>
+              <ul className="mt-2 grid gap-1.5 text-[16px] leading-snug text-white/85">
+                {meta.screen.map((x, i) => (
+                  <li key={i}>{x}</li>
                 ))}
-              </ol>
+              </ul>
             </div>
           )}
 
@@ -193,7 +192,7 @@ export default function Presenter() {
           </button>
         ))}
       </nav>
-      <p className="px-5 pb-6 text-[12.5px] text-white/40">Keys: → / space next · ← back · T timer · R reset demo · B black screen. Total script budget {mmss(TOTAL_SECONDS)}.</p>
+      <p className="px-5 pb-6 text-[12.5px] text-white/40">Keys: → / space next · ← back · T timer · R replay the slide&rsquo;s animation · B black screen. Total script budget {mmss(TOTAL_SECONDS)}.</p>
     </main>
   );
 }

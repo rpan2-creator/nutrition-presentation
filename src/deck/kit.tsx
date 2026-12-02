@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 
 export const F = (id: string) => `/food/${id}.webp`;
@@ -97,7 +97,7 @@ export function Kicker({ children, color = "var(--red-2)" }: { children: React.R
 }
 
 export function Title({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <h2 className={`font-display text-[64px] font-semibold leading-[1.02] ${className}`}>{children}</h2>;
+  return <h2 className={`font-display text-[60px] font-bold leading-[1.0] ${className}`}>{children}</h2>;
 }
 
 /** A small hand-drawn style arrow that draws itself. */
@@ -137,4 +137,66 @@ export function Principle({ children, dark = false }: { children: React.ReactNod
       {children}
     </span>
   );
+}
+
+/** True inside presenter thumbnails: auto-play components render their final frame and stop. */
+export const StillCtx = createContext(false);
+export const useStill = () => useContext(StillCtx);
+
+/**
+ * Seconds since the component mounted, ticking ~30 times a second.
+ * `loop` wraps it; in a still (thumbnail) it returns `stillAt`.
+ */
+export function useSeconds({ loop, stillAt = 999 }: { loop?: number; stillAt?: number } = {}) {
+  const still = useStill();
+  const reduce = useReducedMotion();
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (still || reduce) return;
+    const t0 = performance.now();
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last > 33) {
+        last = now;
+        setT((now - t0) / 1000);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [still, reduce]);
+  if (still || reduce) return loop ? Math.min(stillAt, loop - 0.01) : stillAt;
+  return loop ? t % loop : t;
+}
+
+/** 0→1 progress of t between a and b. */
+export const prog = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+export const easeIO = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+/** A pointer that glides between points (stage coordinates), for auto-played demos. */
+export function Cursor({ x, y, down = false, visible = true }: { x: number; y: number; down?: boolean; visible?: boolean }) {
+  return (
+    <div className="pointer-events-none absolute left-0 top-0 z-50" style={{ transform: `translate(${x}px, ${y}px)`, opacity: visible ? 1 : 0, transition: "opacity .2s" }}>
+      <svg width="30" height="34" viewBox="0 0 30 34" style={{ transform: `scale(${down ? 0.86 : 1})`, transformOrigin: "4px 4px", transition: "transform .12s" }}>
+        <path d="M4 3 L4 26 L10 20.5 L14.5 30 L19 28 L14.6 18.8 L22.5 18.5 Z" fill="#24160f" stroke="#fffaf1" strokeWidth="2.2" strokeLinejoin="round" />
+      </svg>
+      {down && <span className="absolute left-[-10px] top-[-10px] h-6 w-6 animate-ping rounded-full bg-red/40" />}
+    </div>
+  );
+}
+
+/** Interpolate along a list of [time, x, y] keyframes. */
+export function path(t: number, keys: [number, number, number][]) {
+  if (t <= keys[0][0]) return { x: keys[0][1], y: keys[0][2] };
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, x1, y1] = keys[i];
+    const [t0, x0, y0] = keys[i - 1];
+    if (t <= t1) {
+      const k = easeIO(prog(t, t0, t1));
+      return { x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k };
+    }
+  }
+  const l = keys[keys.length - 1];
+  return { x: l[1], y: l[2] };
 }

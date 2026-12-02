@@ -1,667 +1,725 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import QRCode from "qrcode";
-import { useEffect } from "react";
-import { Bowl, type BoReact } from "@/components/BoArt";
+import { Bowl } from "@/components/BoArt";
 import { IDEA_SCENES } from "@/components/home/BigIdeas";
-import { DaySimulator } from "@/components/module/teach2";
-import { ExamBreakfastTask } from "@/components/v5/tasks1";
 import { MODULE_URL } from "./content";
-import { CountUp, DrawArrow, EASE, Food, GrowBar, Kicker, Principle, Reveal, Title } from "./kit";
+import { CountUp, EASE, GrowBar, prog, useSeconds, useStill } from "./kit";
+import { Ballet } from "./auto/Ballet";
+import { AutoJamie } from "./auto/AutoJamie";
+import { AutoAB } from "./auto/AutoAB";
+import { BoDemo, BucketDemo, ContiguityDemo, FeedbackDemo, PretrainDemo, SegmentDemo, Tile, WorkedDemo } from "./auto/Tiles";
 
 export interface SlideProps {
   step: number;
-  /** rendered as a small preview (presenter view): no live demos */
   thumb?: boolean;
-  /** bumps when someone presses "Reset demo" */
   resetKey?: number;
   onReset?: () => void;
 }
 
-const A_COLOR = "var(--night)";
-const B_COLOR = "var(--red)";
-const pad = "px-[88px] pt-[72px] pb-[96px]";
 const IDEA = IDEA_SCENES;
+const A_C = "#24160f";
+const B_C = "#c8402a";
+const pad = "px-[80px] pt-[60px] pb-[90px]";
 
-/* ───────────────────────── 1 · Title ───────────────────────── */
-
-function S1Title({ thumb }: SlideProps) {
-  const [react, setReact] = useState<BoReact>(thumb ? null : "wave");
-  useEffect(() => {
-    if (thumb) return;
-    const t = setTimeout(() => setReact(null), 1800);
-    return () => clearTimeout(t);
-  }, [thumb]);
-  const ring = [
-    { id: "salmon", x: 1060, y: 120, w: 170, d: 0 },
-    { id: "broccoli", x: 1380, y: 170, w: 150, d: 0.6 },
-    { id: "egg", x: 1440, y: 470, w: 120, d: 1.2 },
-    { id: "banana", x: 1010, y: 640, w: 170, d: 1.8 },
-    { id: "avocado", x: 1360, y: 690, w: 140, d: 0.9 },
-    { id: "oatmeal", x: 930, y: 380, w: 150, d: 2.2 },
-  ];
+function Head({ k, title, size = 58, className = "" }: { k: string; title: React.ReactNode; size?: number; className?: string }) {
   return (
-    <div className="relative h-full w-full overflow-hidden" style={{ background: IDEA[0].bg }}>
-      <div className="grain absolute inset-0 opacity-60" />
-      {ring.map((f, i) => (
-        <motion.div key={f.id} className="absolute" style={{ left: f.x, top: f.y, width: f.w }} initial={{ opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ delay: 0.25 + i * 0.08, type: "spring", stiffness: 160, damping: 14 }}>
-          <Food id={f.id} float delay={f.d} className="w-full" />
-        </motion.div>
-      ))}
-      <div
-        className="absolute left-[1120px] top-[250px] h-[400px] w-[400px] cursor-pointer"
-        onMouseEnter={() => setReact("hop")}
-        onMouseLeave={() => setReact(null)}
-        onClick={(e) => (e.stopPropagation(), setReact("wave"), setTimeout(() => setReact(null), 1600))}
-        data-demo
-      >
-        <Bowl mood="happy" react={react} />
-      </div>
-      <div className="absolute left-[96px] top-[140px] w-[860px]">
-        <motion.h1 className="font-giant text-[168px] text-ink" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
-          What&rsquo;s in your bowl?
-        </motion.h1>
-        <motion.p className="mt-10 max-w-[720px] font-serif text-[34px] leading-[1.25]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.6 }}>
-          A 30-minute nutrition module for college students, and an A/B test of self-explanation.
-        </motion.p>
-        <motion.div className="mt-14 flex items-center gap-4 text-[24px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
-          <span className="font-semibold">Ruilin Wu and Lexuan Pan</span>
-          <span className="h-6 w-px bg-ink/30" />
-          <span className="text-muted">E-Learning Design, Carnegie Mellon</span>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
-
-/* ───────────────────────── 2 · Problem ───────────────────────── */
-
-const LEARNERS = ["p-alex", "p-maya", "p-riley", "p-lee", "p-sam", "p-jess"];
-
-function S2Problem({ step }: SlideProps) {
-  return (
-    <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>The problem</Kicker>
-      <h2 className="mt-6 max-w-[1250px] font-display text-[92px] font-semibold leading-[1.0]">
-        Students know nutrition facts. They can&rsquo;t use them at a real meal.
+    <div className={className}>
+      <p className="text-[21px] font-semibold text-red-2">{k}</p>
+      <h2 className="font-display mt-2 font-bold leading-[1.02]" style={{ fontSize: size }}>
+        {title}
       </h2>
-      <div className="mt-16 grid grid-cols-[1fr_1.15fr] gap-12">
-        <Reveal on={step >= 1} className="rounded-[32px] bg-tray p-8 ring-1 ring-line">
-          <div className="flex -space-x-5">
-            {LEARNERS.map((p, i) => (
-              <motion.img
-                key={p}
-                src={`/art/${p}.webp`}
-                alt=""
-                className="illus h-[92px] w-[92px] rounded-full bg-cream-2 object-cover object-top ring-4 ring-tray"
-                initial={false}
-                animate={step >= 1 ? { y: 0, opacity: 1 } : { y: 16, opacity: 0 }}
-                transition={{ delay: 0.1 + i * 0.06, type: "spring", stiffness: 260, damping: 18 }}
-              />
+    </div>
+  );
+}
+
+/** Appears on its own after `at` seconds (no clicks). */
+function At({ at, children, className = "", y = 14, x = 0, style }: { at: number; children: React.ReactNode; className?: string; y?: number; x?: number; style?: React.CSSProperties }) {
+  const t = useSeconds({ stillAt: 99 });
+  const on = t >= at;
+  return (
+    <motion.div className={className} style={style} initial={false} animate={on ? { opacity: 1, y: 0, x: 0 } : { opacity: 0, y, x }} transition={{ duration: 0.5, ease: EASE }}>
+      {children}
+    </motion.div>
+  );
+}
+
+function useOn(at: number) {
+  return useSeconds({ stillAt: 99 }) >= at;
+}
+
+/* ───────────── 1 · Title: the home page's lunch ballet ───────────── */
+
+function S1() {
+  return <Ballet />;
+}
+
+/* ───────────── 2 · Problem and target learners ───────────── */
+
+function IdeaStack() {
+  const t = useSeconds({ stillAt: 9 });
+  return (
+    <div className="relative h-[650px] overflow-hidden rounded-[28px]">
+      {IDEA.map((s, i) => {
+        const k = prog(t, 0.4 + i * 0.55, 1.0 + i * 0.55);
+        const y = (1 - k) * 660 + i * 130;
+        return (
+          <div key={s.n} className="absolute inset-x-0 h-[660px] px-7 pt-5 shadow-[0_-18px_40px_-20px_rgba(46,27,18,.45)]" style={{ transform: `translateY(${y}px)`, background: s.bg, color: s.fg }}>
+            <div className="flex items-baseline gap-4">
+              <span className="font-giant text-[64px]" style={{ color: s.accent }}>
+                {s.n}
+              </span>
+              <span className="font-giant text-[64px] tracking-[-0.02em]">{s.word}</span>
+            </div>
+            <p className="-mt-1 text-[21px] font-semibold opacity-80">{s.title}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function S2() {
+  return (
+    <div className={`relative grid h-full w-full grid-cols-[1fr_520px] gap-14 ${pad}`}>
+      <div>
+        <p className="text-[21px] font-semibold text-red-2">The problem</p>
+        <h2 className="font-giant mt-4 text-[96px] text-ink">Students know nutrition facts. They can&rsquo;t use them at a real meal.</h2>
+        <div className="mt-9 grid grid-cols-2 gap-5">
+          <At at={0.8} className="rounded-[22px] bg-tray p-5 ring-1 ring-line">
+            <p className="text-[16px] font-semibold text-muted">Good Grubbin&rsquo;, a TV cooking show for students</p>
+            <div className="mt-3 flex flex-wrap gap-2 text-[16px] font-semibold">
+              <span className="rounded-full bg-ok-tint px-3 py-1 text-ok">Knowledge ↑</span>
+              <span className="rounded-full bg-wrong-tint px-3 py-1 text-red-2">Eating behavior ≈</span>
+            </div>
+            <p className="mt-2 text-[15px] leading-snug">Knowledge rose; eating barely changed.</p>
+          </At>
+          <At at={2.0} className="rounded-[22px] bg-night p-5 text-porcelain">
+            <p className="text-[16px] font-semibold text-porcelain/60">Interactive modules with a decision framework</p>
+            <div className="mt-3 flex flex-wrap gap-2 text-[16px] font-semibold">
+              <span className="rounded-full bg-[#e9b949] px-3 py-1 text-night">Reasoning about choices ↑</span>
+            </div>
+            <p className="mt-2 text-[15px] leading-snug">Critical thinking about food choices improved.</p>
+          </At>
+        </div>
+        <At at={3.2} className="mt-6 flex items-center gap-5 rounded-[22px] border-2 border-ink/80 px-6 py-4">
+          <div className="flex shrink-0 -space-x-3">
+            {["p-maya", "p-alex", "p-riley", "p-lee"].map((p) => (
+              <img key={p} src={`/art/${p}.webp`} alt="" className="illus h-14 w-14 rounded-full bg-cream-2 object-cover object-top ring-4 ring-porcelain" />
             ))}
           </div>
-          <p className="mt-6 text-[30px] font-semibold leading-tight">CMU undergraduate and graduate students</p>
-          <p className="mt-2 text-[24px] text-muted">No formal nutrition training. For most, college is the first time they decide what, when and how much to eat.</p>
-        </Reveal>
-        <Reveal on={step >= 2} className="rounded-[32px] bg-night-2 p-8 text-porcelain">
-          <p className="text-[26px] font-semibold">Unit: practical nutrition, in five big ideas</p>
-          <div className="mt-6 grid gap-2.5">
-            {IDEA.map((s, i) => (
-              <motion.div
-                key={s.n}
-                className="flex items-center gap-4 rounded-2xl px-5 py-2.5 ring-1 ring-white/15"
-                style={{ background: s.bg, color: s.fg }}
-                initial={false}
-                animate={step >= 2 ? { x: 0, opacity: 1 } : { x: 30, opacity: 0 }}
-                transition={{ delay: 0.15 + i * 0.07, ease: EASE, duration: 0.45 }}
-              >
-                <span className="font-giant w-[44px] text-[40px]" style={{ color: s.accent }}>
-                  {s.n}
-                </span>
-                <span className="text-[24px] font-semibold">{s.title}</span>
-              </motion.div>
-            ))}
-          </div>
-        </Reveal>
+          <p className="text-[21px] leading-snug">
+            <span className="font-bold">Target learners:</span> college students, 18+, with no formal nutrition training. What they know comes from school, social media and fitness, and it is often incomplete.
+          </p>
+        </At>
+      </div>
+      <div>
+        <p className="mb-3 text-[20px] font-semibold">Unit: practical everyday nutrition, in five big ideas</p>
+        <IdeaStack />
       </div>
     </div>
   );
 }
 
-/* ───────────────────────── 3 · CTA ───────────────────────── */
+/* ───────────── 3 · Five learning goals ───────────── */
 
-const CTA = [
-  { finding: "Didn't know what “food energy” means", quote: "“What is food energy anyway?”", move: "Big idea 1: energy per gram, and reading a label", idea: 0 },
-  { finding: "Changed foods, never portions", quote: "Added vegetables, kept the full plate of rice", move: "Big idea 4: hand portions, “adjust amounts, don't delete roles”", idea: 3 },
-  { finding: "Named roles but couldn't justify them", quote: "“I put like proteins into it… those are good, right?”", move: "Version B's prompt: “Which idea does your choice use, and why does it help here?”", idea: -1 },
+const GOALS = [
+  { goal: "identify each food's nutrient roles and estimate energy at 4 / 4 / 9 kcal per gram", items: [["Q2", "fact", "Energy per gram"], ["Q5", "applied", "Foods with several roles"]] },
+  { goal: "choose a snack or meal with steady energy and explain why", items: [["Q1", "applied", "Steadiest snack"], ["Q9", "written", "Explain why it helps"]] },
+  { goal: "tell which vitamins the body stores and spread protein across the day", items: [["Q3", "fact", "Stored or not"], ["Q4", "applied", "Spreading protein"]] },
+  { goal: "compare foods by nutrients per calorie and by fat type", items: [["Q7", "applied", "Protein and fiber per 200 kcal"], ["Q8", "fact", "Fat types"]] },
+  { goal: "plan when to eat and drink around a day's schedule", items: [["Q6", "applied", "Breakfast before an exam"], ["Q10", "applied", "Water on a practice day"]] },
 ];
+const KIND_C: Record<string, string> = { fact: "#76645a", applied: "#4f7a2b", written: "#c8402a" };
 
-function S3Cta({ step }: SlideProps) {
+function S3() {
+  const t = useSeconds({ loop: 12.5, stillAt: 12 });
+  const hot = t < 1.6 ? -1 : Math.floor((t - 1.6) / 2.1) % 5;
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>Cognitive task analysis</Kicker>
-      <Title className="mt-3">Novice vs expert think-aloud: both could name protein foods. Only the expert could say why.</Title>
-      <div className="mt-12 grid grid-cols-[520px_120px_1fr] items-center gap-y-6 text-[25px]">
-        <p className="text-[19px] font-semibold text-muted">What the novice did</p>
-        <span />
-        <p className="text-[19px] font-semibold text-muted">So we designed</p>
-        {CTA.map((r, i) => {
-          const on = step >= i + 1;
-          const last = r.idea < 0;
-          const sc = last ? null : IDEA[r.idea];
+      <Head k="Learning goals" title="Given a realistic case, the learner can …" />
+      <div className="mt-8 grid gap-3">
+        {GOALS.map((g, i) => {
+          const s = IDEA[i];
+          const on = hot === i;
           return (
-            <div key={i} className="contents">
-              <Reveal on={on} x={-24} y={0} className="relative rounded-[26px] rounded-bl-md bg-tray px-6 py-5 ring-1 ring-line">
-                <p className="text-[18px] font-semibold text-red-2">{r.finding}</p>
-                <p className="mt-1.5 font-serif text-[27px] italic leading-snug">{r.quote}</p>
-              </Reveal>
-              <div className="flex justify-center">
-                <DrawArrow on={on} delay={0.25} w={96} color={last ? "var(--red)" : "var(--ink)"} />
-              </div>
-              <Reveal on={on} delay={0.45} x={24} y={0} className={`rounded-[26px] px-7 py-6 text-[28px] font-semibold leading-snug ${last ? "bg-red text-white shadow-[0_20px_40px_-20px_rgba(200,64,42,.8)]" : ""}`} style={sc ? { background: sc.bg, color: sc.fg } : undefined}>
-                {r.move}
-              </Reveal>
-            </div>
+            <At key={i} at={0.2 + i * 0.18} x={-20} y={0}>
+              <motion.div className="grid grid-cols-[250px_1fr_520px] items-center gap-6 rounded-[22px] py-3 pl-4 pr-5" animate={{ backgroundColor: on ? "#fffaf1" : "rgba(255,250,241,0)", boxShadow: on ? `0 0 0 3px ${s.accent}` : "0 0 0 1px #e2d3b9", scale: on ? 1.01 : 1 }} transition={{ duration: 0.35 }}>
+                <div className="flex items-center gap-3 rounded-2xl px-4 py-2.5" style={{ background: s.bg, color: s.fg }}>
+                  <span className="font-giant text-[40px]" style={{ color: s.accent }}>
+                    {s.n}
+                  </span>
+                  <span className="text-[17px] font-semibold leading-tight">{s.title}</span>
+                </div>
+                <p className="text-[23px] leading-snug">{g.goal}</p>
+                <div className="flex gap-2">
+                  {g.items.map(([q, kind, name]) => (
+                    <div key={q} className="flex flex-1 items-center gap-2.5 rounded-xl bg-cream-2/70 px-3 py-2">
+                      <span className="text-[22px] font-bold">{q}</span>
+                      <span className="leading-tight">
+                        <span className="block text-[15px]">{name}</span>
+                        <span className="text-[13px] font-semibold" style={{ color: KIND_C[kind] }}>
+                          {kind}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </At>
           );
         })}
       </div>
+      <At at={1.6} className="absolute bottom-[92px] left-[80px] right-[80px] flex flex-wrap items-center gap-x-6 gap-y-1 text-[17px] text-muted">
+        <span>
+          <span className="font-semibold text-ink">Content:</span> Dietary Guidelines for Americans 2025–2030, Harvard Healthy Eating Plate
+        </span>
+        <span>
+          <span className="font-semibold text-ink">Standards:</span> SHAPE America 1 (use health information) and 5 (make decisions)
+        </span>
+        <span>
+          <span className="font-semibold text-ink">Test:</span> 10 matched pre/post items, 3 fact, 6 applied, 1 written
+        </span>
+      </At>
     </div>
   );
 }
 
-/* ───────────────────────── 4 · Backward design ───────────────────────── */
+/* ───────────── 4 · What the CTA showed ───────────── */
 
-const CHAIN = [
-  { goal: "See the roles in a meal and read energy per gram", items: ["2 Energy per gram", "5 Foods with several roles"], tries: ["Read an energy label", "Pack the buckets"], lessons: "What's in your food" },
-  { goal: "Pick foods that keep energy steady", items: ["1 Steadiest snack", "9 Explain why it helps"], tries: ["Jamie's exam breakfast", "Which one lasts?"], lessons: "Follow one spoonful, slow it down" },
-  { goal: "Match nutrients to what the body stores and uses", items: ["3 Stored or not", "4 Spreading protein"], tries: ["Alex's protein", "Maya's practice day"], lessons: "Storage, protein, energy use" },
-  { goal: "Size portions by hand and compare foods", items: ["7 Protein and fiber per 200 kcal", "8 Fat types"], tries: ["Size three servings", "Riley's lunch"], lessons: "Hands, same calories, fats" },
-  { goal: "Plan when to eat around your day", items: ["6 Breakfast before an exam", "10 Water on a practice day"], tries: ["Plan Jamie's whole day", "Help Lee"], lessons: "Timing slides, Jamie's day" },
+const STAGES = [
+  { t: "Theoretical model", s: "Six reasoning steps and their KCs for “Build a day that fits the goal”" },
+  { t: "Google Form pilot", s: "4 testers, novice to expert: repetitive items cut, harder through application" },
+  { t: "Novice vs expert think-aloud", s: "Same two profiles, same 14 foods, audio-recorded" },
 ];
-const ROWS = ["Goal", "Test items", "Try-it", "Lessons"] as const;
+const STEPS = [
+  { s: "Turn the goal into criteria", ok: false, q: "“What is food energy anyway?”" },
+  { s: "Separate current habits from the target", ok: false, q: "“It says they want … a large portion of rice”" },
+  { s: "Know each food's roles", ok: true, q: "“Egg, chicken and tofu, they are proteins”" },
+  { s: "Adjust amounts, not just foods", ok: false, q: "Added vegetables, kept the full plate of rice" },
+  { s: "Check the whole day", ok: false, q: "Planned meal by meal, never the day" },
+  { s: "Justify each choice", ok: false, q: "“I put like proteins into it… those are good, right?”" },
+];
 
-function S4Backward({ step }: SlideProps) {
-  const [pick, setPick] = useState<number | null>(null);
-  const lit = pick ?? (step >= 1 ? 4 : null);
+function S4() {
+  const t = useSeconds({ stillAt: 30 });
+  const stage = Math.min(2, Math.floor(t / 0.9));
+  const ex = Math.min(6, Math.max(0, Math.floor((t - 2.6) / 0.35)));
+  const nv = Math.min(6, Math.max(0, Math.floor((t - 5.0) / 0.9)));
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>Backward design</Kicker>
-      <Title className="mt-3 text-[54px]">Goal first, then the test, then practice, then the lessons.</Title>
-      <div className="mt-8 grid grid-cols-[150px_repeat(5,1fr)] gap-x-4 gap-y-3" data-demo>
+      <Head k="Cognitive task analysis" title="Both could name protein foods. Only the expert could use them." size={52} />
+      <div className="mt-6 flex items-stretch gap-3">
+        {STAGES.map((s, i) => (
+          <motion.div key={s.t} className="flex flex-1 items-start gap-3 rounded-[18px] px-4 py-3" animate={{ backgroundColor: i <= stage ? (i === 2 ? "#24160f" : "#fffaf1") : "rgba(255,250,241,.3)", color: i === 2 && i <= stage ? "#f4ecdd" : "#24160f", opacity: i <= stage ? 1 : 0.35 }}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-red text-[15px] font-bold text-white">{i + 1}</span>
+            <span>
+              <span className="block text-[19px] font-bold">{s.t}</span>
+              <span className="block text-[15px] leading-snug opacity-75">{s.s}</span>
+            </span>
+          </motion.div>
+        ))}
+      </div>
+      <div className="mt-6 grid grid-cols-[1fr_390px] gap-8">
+        <div>
+          <div className="grid grid-cols-[110px_repeat(6,1fr)] gap-x-2 gap-y-2">
+            <span />
+            {STEPS.map((s, i) => (
+              <p key={i} className="px-1 text-[15.5px] font-semibold leading-tight">
+                <span className="text-red-2">{i + 1}.</span> {s.s}
+              </p>
+            ))}
+            <span className="self-center text-[19px] font-bold">Expert</span>
+            {STEPS.map((s, i) => (
+              <motion.span key={i} className="grid h-[54px] place-items-center rounded-xl text-[22px] font-bold" animate={{ backgroundColor: i < ex ? "#3f6b34" : "#ebdfc8", color: i < ex ? "#ffffff" : "#ebdfc8" }}>
+                ✓
+              </motion.span>
+            ))}
+            <span className="self-center text-[19px] font-bold">Novice</span>
+            {STEPS.map((s, i) => (
+              <motion.span key={i} className="grid h-[54px] place-items-center rounded-xl text-[22px] font-bold" animate={{ backgroundColor: i < nv ? (s.ok ? "#3f6b34" : "#c8402a") : "#ebdfc8", color: i < nv ? "#ffffff" : "#ebdfc8" }}>
+                {s.ok ? "✓" : "✗"}
+              </motion.span>
+            ))}
+            <span />
+            {STEPS.map((s, i) => (
+              <div key={i}>
+                <AnimatePresence>
+                  {i < nv && (
+                    <motion.p className={`rounded-xl px-2.5 py-2 text-[14px] leading-snug ${s.ok ? "bg-ok-tint" : "bg-wrong-tint"}`} initial={{ opacity: 0, y: -8, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 320, damping: 20 }}>
+                      {s.q}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
+          </div>
+          <At at={10.2} className="mt-4 text-[19px] leading-snug">
+            <span className="font-semibold">Expert:</span> &ldquo;I usually start with total energy intake and protein,&rdquo; then amounts, then the whole day. &ldquo;I always consider the person&rsquo;s goal and the amount of food.&rdquo;
+          </At>
+        </div>
+        <div className="grid content-start gap-3">
+          <p className="text-[19px] font-bold">Misconceptions we saw</p>
+          {[
+            { h: "Current habits read as the goal", b: "She kept Taylor's large rice portions because the profile mentioned them." },
+            { h: "“Healthy” replaced the goal", b: "Bread chosen because it's “kind of healthy”, not because it fits muscle gain." },
+            { h: "Surprise: nobody cut carbs", b: "We expected it. “Who doesn't love carbo?” The real issue was amount, not whether." },
+          ].map((m, i) => (
+            <At key={m.h} at={6.5 + i * 0.9} x={20} y={0} className={`rounded-[18px] px-4 py-3 ${i === 2 ? "bg-[#f1d98f]" : "bg-tray ring-1 ring-line"}`}>
+              <p className="text-[17px] font-bold">{m.h}</p>
+              <p className="mt-0.5 text-[15px] leading-snug">{m.b}</p>
+            </At>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── 5 · Because our CTA showed …, we designed … ───────────── */
+
+const HANDS = [
+  { img: "hand-fist", n: "Fist", a: "≈ 1 cup rice or pasta", food: "rice" },
+  { img: "hand-palm", n: "Palm", a: "≈ 3 oz fish or tofu", food: "salmon" },
+  { img: "hand-cupped", n: "Cupped palm", a: "≈ ½ cup beans or fruit", food: "black-beans" },
+  { img: "hand-thumb", n: "Thumb", a: "≈ 1 tbsp oil or nut butter", food: "peanut-butter" },
+];
+function HandsDemo() {
+  const t = useSeconds({ loop: 8, stillAt: 1 });
+  const h = HANDS[Math.floor(t / 2) % 4];
+  return (
+    <div className="flex h-full items-center gap-4 px-5">
+      <AnimatePresence mode="wait">
+        <motion.div key={h.img} className="flex items-center gap-3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+          <img src={`/food/${h.img}.webp`} alt="" className="illus h-20 w-20 object-contain" />
+          <span className="text-[26px] font-bold text-muted">=</span>
+          <img src={`/food/${h.food}.webp`} alt="" className="illus h-16 w-16 object-contain" />
+          <span>
+            <span className="block text-[19px] font-bold">{h.n}</span>
+            <span className="block text-[15px] text-muted">{h.a}</span>
+          </span>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+function PromptDemo() {
+  const t = useSeconds({ loop: 7, stillAt: 6 });
+  const s = "Peanut butter adds fat and protein, so the roll digests slower and lasts through class.";
+  const typed = s.slice(0, Math.floor(s.length * prog(t, 0.8, 4.5)));
+  return (
+    <div className="flex h-full flex-col justify-center gap-2 px-5">
+      <p className="text-[16px] font-semibold text-white">Which idea does your choice use, and why does it help here?</p>
+      <div className="min-h-[52px] rounded-xl bg-white/95 px-3 py-2 text-[15px] leading-snug text-ink">
+        {typed}
+        <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-[2px] animate-pulse bg-ink" />
+      </div>
+    </div>
+  );
+}
+
+function S5() {
+  const rows = [
+    { f: "Didn't know what “food energy” means", q: "“What is food energy anyway?”", move: "Big idea 1: energy per gram, with a worked example, then “your turn: read a label”", demo: <WorkedDemo />, tone: IDEA[0] },
+    { f: "Changed foods, never amounts", q: "Added vegetables, kept the full plate of rice", move: "Big idea 4: hand portions. Adjust amounts, don't delete roles", demo: <HandsDemo />, tone: IDEA[3] },
+    { f: "Named roles but couldn't justify them", q: "“I put like proteins into it… those are good, right?”", move: "Version B: write why, then compare with the expert", demo: <PromptDemo />, tone: null },
+  ];
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="CTA → design" title="Because our CTA showed …, we designed …" />
+      <div className="mt-9 grid gap-5">
+        {rows.map((r, i) => (
+          <At key={i} at={0.3 + i * 1.1} x={-24} y={0}>
+            <div className="grid h-[190px] grid-cols-[460px_56px_1fr_430px] items-stretch gap-4">
+              <div className="flex flex-col justify-center rounded-[22px] rounded-bl-md bg-tray px-6 ring-1 ring-line">
+                <p className="text-[17px] font-semibold text-red-2">{r.f}</p>
+                <p className="mt-1.5 text-[24px] font-medium leading-snug">{r.q}</p>
+              </div>
+              <div className="grid place-items-center">
+                <svg width="56" height="30" viewBox="0 0 56 30">
+                  <path d="M2 15 H46 M36 5 L48 15 L36 25" stroke={r.tone ? "#24160f" : "#c8402a"} strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <div className="flex items-center rounded-[22px] px-6 text-[25px] font-semibold leading-snug" style={r.tone ? { background: r.tone.bg, color: r.tone.fg } : { background: "#c8402a", color: "#fff" }}>
+                {r.move}
+              </div>
+              <div className={`overflow-hidden rounded-[22px] ${r.tone ? "bg-tray ring-1 ring-line" : "bg-red-2"}`}>{r.demo}</div>
+            </div>
+          </At>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── 6 · Built backward ───────────── */
+
+const CHAIN = [
+  { items: ["Q2 Energy per gram", "Q5 Foods with several roles"], tries: ["Read an energy label", "Pack the buckets"], lessons: "Four buckets, energy per gram, the granola bar" },
+  { items: ["Q1 Steadiest snack", "Q9 Explain why it helps"], tries: ["Jamie's exam breakfast", "Which one lasts?"], lessons: "Follow one spoonful, then slow it down" },
+  { items: ["Q3 Stored or not", "Q4 Spreading protein"], tries: ["Alex's protein", "Maya's practice day"], lessons: "Stored vs daily nutrients, three parts of energy use" },
+  { items: ["Q7 Protein and fiber per 200 kcal", "Q8 Fat types"], tries: ["Size three servings", "Riley's lunch"], lessons: "Hand portions, same calories, fat types" },
+  { items: ["Q6 Breakfast before an exam", "Q10 Water on a practice day"], tries: ["Plan Jamie's whole day", "Help Lee"], lessons: "Timing around class and practice, Jamie's day" },
+];
+const BUILD = ["Goal", "Test items", "Try-it practice", "Lessons"];
+
+function S6() {
+  const t = useSeconds({ loop: 13, stillAt: 12 });
+  const col = t < 1 ? -1 : Math.floor((t - 1) / 2.4) % 5;
+  const local = t < 1 ? 0 : ((t - 1) % 2.4) / 2.4;
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Backward design" title="Goal first, then the test, then practice, then the lessons" size={52} />
+      <div className="mt-8 grid grid-cols-[190px_repeat(5,1fr)] gap-x-3 gap-y-2.5">
         <span />
         {IDEA.map((s, i) => (
-          <motion.button
-            key={s.n}
-            onClick={() => setPick(pick === i ? null : i)}
-            className="rounded-[20px] px-4 py-3 text-left"
-            style={{ background: s.bg, color: s.fg }}
-            animate={{ y: lit === i ? -6 : 0, opacity: lit === null || lit === i ? 1 : 0.45 }}
-            whileHover={{ y: -4 }}
-            transition={{ type: "spring", stiffness: 300, damping: 22 }}
-          >
-            <span className="font-giant text-[44px]" style={{ color: s.accent }}>
+          <motion.div key={s.n} className="flex items-center gap-2 rounded-[18px] px-3 py-2.5" style={{ background: s.bg, color: s.fg }} animate={{ y: col === i ? -6 : 0, opacity: col === -1 || col === i ? 1 : 0.5 }}>
+            <span className="font-giant text-[38px]" style={{ color: s.accent }}>
               {s.n}
             </span>
-            <span className="ml-2 text-[20px] font-bold tracking-wide">{s.word}</span>
-          </motion.button>
+            <span className="text-[16px] font-bold leading-tight">{s.title}</span>
+          </motion.div>
         ))}
-        {ROWS.map((row, ri) => (
+        {BUILD.map((row, ri) => (
           <div key={row} className="contents">
-            <div className="flex items-center text-[20px] font-semibold text-muted">
-              <span className="mr-2.5 grid h-7 w-7 place-items-center rounded-full bg-ink text-[14px] text-porcelain">{ri + 1}</span>
+            <div className="flex items-center gap-2.5 text-[19px] font-semibold">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-[14px] text-porcelain">{ri + 1}</span>
               {row}
             </div>
             {CHAIN.map((c, ci) => {
-              const on = lit === ci;
-              const dim = lit !== null && !on;
-              const body = ri === 0 ? c.goal : ri === 1 ? c.items.join("\n") : ri === 2 ? c.tries.join("\n") : c.lessons;
+              const on = col === ci && local > ri * 0.16;
+              const body = ri === 0 ? GOALS[ci].goal : ri === 1 ? c.items.join("\n") : ri === 2 ? c.tries.join("\n") : c.lessons;
               return (
-                <motion.div
-                  key={ci}
-                  onClick={() => setPick(pick === ci ? null : ci)}
-                  className="relative cursor-pointer whitespace-pre-line rounded-[18px] px-4 py-3 text-[18px] leading-snug"
-                  animate={{
-                    opacity: dim ? 0.32 : 1,
-                    backgroundColor: on ? "#fffaf1" : "rgba(255,250,241,0.55)",
-                    boxShadow: on ? `0 0 0 3px ${IDEA[ci].accent}` : "0 0 0 1px #e2d3b9",
-                  }}
-                  transition={{ duration: 0.35, delay: on ? ri * 0.12 : 0 }}
-                >
+                <motion.div key={ci} className="relative whitespace-pre-line rounded-[16px] px-3.5 py-3 text-[16.5px] leading-snug" animate={{ opacity: col === -1 || col === ci ? 1 : 0.3, backgroundColor: on ? "#fffaf1" : "rgba(255,250,241,.5)", boxShadow: on ? `0 0 0 3px ${IDEA[ci].accent}` : "0 0 0 1px #e2d3b9" }} transition={{ duration: 0.3 }}>
                   {ri === 0 ? <span className="font-semibold">{body}</span> : body}
+                  {ri < 3 && on && <motion.span className="absolute -bottom-[14px] left-1/2 z-10 h-[16px] w-[3px] -translate-x-1/2 rounded-full" style={{ background: IDEA[ci].accent }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} />}
                 </motion.div>
               );
             })}
           </div>
         ))}
       </div>
-      <Reveal on={step >= 1} className="mt-5 text-[22px]">
-        <span className="font-semibold">Every big idea is tested twice</span>
-        <span className="text-muted"> — once with a fact, once with a real-life choice. Click any column to follow its chain.</span>
-      </Reveal>
+      <At at={1.2} className="absolute bottom-[92px] left-[80px] right-[80px] flex items-center gap-4 text-[21px]">
+        <span className="shrink-0 rounded-full bg-ink px-4 py-1.5 font-semibold text-porcelain">Every big idea is tested twice</span>
+        <span className="text-muted">Lessons were written last, so every slide answers to a goal and a test item.</span>
+      </At>
     </div>
   );
 }
 
-/* ───────────────────────── 5 · Iteration ───────────────────────── */
+/* ───────────── 7 · Five rounds of iteration ───────────── */
 
 const ROUNDS = [
-  { who: "CTA", sub: "novice + expert think-aloud", heard: "Justifying a choice is the gap", did: "Self-explanation becomes the A/B question", art: "/art/p-sam.webp" },
-  { who: "Dietitian 1", sub: "interview", heard: "Don't prescribe meal plans", did: "Teach principles, and visual estimation instead of calorie math", art: "/art/p-jess.webp" },
-  { who: "Two learner tests", sub: "think-aloud on the build", heard: "A tester clicked straight to the practice", did: "Teach before practice; lock Try-it until Learn is done", art: "/art/p-riley.webp" },
-  { who: "Dietitian 2", sub: "interview", heard: "Energy equations are too much", did: "Three simple parts of energy use; add meal timing", art: "/art/p-lee.webp" },
-  { who: "Pilot", sub: "full run", heard: "Hints gave answers away", did: "Hints point where to look, never at the answer", art: "/art/p-alex.webp" },
+  { who: "Google Form pilot", sub: "4 testers, novice to expert", heard: "Some questions feel repetitive; the expert found it easy", did: "Cut repeats; made items harder through application, not obscure facts" },
+  { who: "Dietitian 1", sub: "Jessica Rea, CMU nutrition", heard: "A real plan depends on health, allergies, access, medication", did: "No prescribed fat-loss or muscle-gain plans: small everyday decisions and principles" },
+  { who: "Two learner tests", sub: "think-aloud on the site", heard: "A tester clicked through without reading; feedback missed their choice", did: "Concept before practice, each step locked, feedback answers the learner's own choice" },
+  { who: "Dietitian 2", sub: "Barbara, nutrition expert", heard: "Equations and BMI won't help students; eat about every 4 hours", did: "Three parts of energy use, meal timing added, plain definitions with food examples, sources" },
+  { who: "Study pilot", sub: "full run before launch", heard: "Hints gave answers away; “I'm not sure” and topic labels invited guessing", did: "Hints point where to look; “not sure” and labels removed; 2 items per big idea" },
 ];
+const BEFORE = ["What's in your food", "What your body uses: BMR, TDEE, BMI", "Portions by hand", "Adjust a plate"];
 
-function S5Iteration({ step }: SlideProps) {
+function S7() {
+  const t = useSeconds({ stillAt: 30 });
+  const at = (i: number) => 0.4 + i * 1.5;
+  const pos = Math.min(4, Math.max(0, (t - 0.4) / 1.5));
+  const morph = prog(t, 8.4, 9.4);
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>Iteration</Kicker>
-      <Title className="mt-3">Five rounds of testing, and what each one changed</Title>
-      <div className="relative mt-16">
-        <div className="absolute left-[40px] right-[40px] top-[44px] h-[4px] rounded bg-ink/10" />
-        <motion.div className="absolute left-[40px] top-[44px] h-[4px] rounded bg-red" initial={false} animate={{ width: `calc((100% - 80px) * ${step / 4})` }} transition={{ duration: 0.6, ease: EASE }} />
-        <div className="relative grid grid-cols-5 gap-6">
+      <Head k="Iteration" title="Five rounds of testing, and what each one changed" size={52} />
+      <div className="relative mt-8">
+        <div className="absolute left-[24px] right-[24px] top-[22px] h-[4px] rounded bg-ink/10" />
+        <div className="absolute left-[24px] top-[22px] h-[4px] rounded bg-red" style={{ width: `calc((100% - 48px) * ${pos / 4} * 0.8)` }} />
+        <div className="relative grid grid-cols-5 gap-4">
           {ROUNDS.map((r, i) => {
-            const on = step >= i;
-            const now = step === i;
+            const on = t >= at(i);
             return (
-              <div key={r.who} className="flex flex-col">
-                <motion.div
-                  className="relative z-10 grid h-[92px] w-[92px] place-items-center overflow-hidden rounded-full bg-cream-2"
-                  initial={false}
-                  animate={{ scale: now ? 1.12 : on ? 1 : 0.8, boxShadow: on ? "0 0 0 5px var(--red)" : "0 0 0 3px #e2d3b9", opacity: on ? 1 : 0.5 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 18 }}
-                >
-                  <img src={r.art} alt="" className="illus h-full w-full object-cover object-top" />
-                </motion.div>
-                <p className="mt-5 text-[28px] font-semibold leading-tight">{r.who}</p>
-                <p className="text-[18px] text-muted">{r.sub}</p>
-                <Reveal on={on} delay={0.15} className="mt-5 rounded-[22px] bg-tray p-5 ring-1 ring-line">
-                  <p className="font-serif text-[22px] italic leading-snug">&ldquo;{r.heard}&rdquo;</p>
-                  <div className="my-3 h-px bg-line" />
-                  <p className="text-[21px] font-semibold leading-snug">{r.did}</p>
-                </Reveal>
+              <div key={r.who}>
+                <motion.span className="grid h-[48px] w-[48px] place-items-center rounded-full text-[20px] font-bold" animate={{ backgroundColor: on ? "#c8402a" : "#ebdfc8", color: on ? "#ffffff" : "#76645a", scale: on && t < at(i) + 0.5 ? 1.2 : 1 }}>
+                  {i + 1}
+                </motion.span>
+                <p className="mt-3 text-[23px] font-bold leading-tight">{r.who}</p>
+                <p className="text-[15px] text-muted">{r.sub}</p>
+                <At at={at(i) + 0.2} className="mt-3 rounded-[18px] bg-tray px-4 py-4 ring-1 ring-line">
+                  <p className="text-[13px] font-semibold text-muted">What we heard</p>
+                  <p className="text-[17.5px] leading-snug">{r.heard}</p>
+                  <div className="my-2 h-px bg-line" />
+                  <p className="text-[13px] font-semibold text-red-2">What changed</p>
+                  <p className="text-[18.5px] font-semibold leading-snug">{r.did}</p>
+                </At>
               </div>
             );
           })}
         </div>
       </div>
-      <Reveal on={step >= 4} delay={0.4} className="absolute bottom-[110px] left-[88px] flex gap-3">
-        <Principle>Coherence: cut energy equations and BMI</Principle>
-        <Principle>Feedback: hint first, answer and why second</Principle>
-      </Reveal>
-    </div>
-  );
-}
-
-/* ───────────────────────── 6 · UX + live Jamie ───────────────────────── */
-
-const UX = [
-  { choice: "Learn opens before Try-it", why: "A tester clicked straight to the practice", p: "Pre-training, segmenting" },
-  { choice: "Food art right beside the words", why: "Dietitian: teach by sight, not calorie math", p: "Multimedia, contiguity" },
-  { choice: "A free-drag day, not time slots", why: "Fixed slots gave away when to eat", p: "Active practice" },
-  { choice: "Two tries: a hint, then the answer and why", why: "Keep learners thinking before the reveal", p: "Feedback" },
-  { choice: "Bo talks and points; voice off until chosen", why: "16 of 32 turned it on; 8 replayed a line", p: "Personalization, embodiment" },
-];
-
-export function DemoFrame({ children, onReset, label, thumb, className = "" }: { children: React.ReactNode; onReset?: () => void; label: string; thumb?: boolean; className?: string }) {
-  return (
-    <div className={`relative flex flex-col rounded-[30px] bg-tray ring-1 ring-line ${className}`} data-demo>
-      <div className="flex items-center gap-3 border-b border-line px-6 py-3.5">
-        <span className="relative flex h-3 w-3">
-          {!thumb && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red opacity-60" />}
-          <span className="relative inline-flex h-3 w-3 rounded-full bg-red" />
-        </span>
-        <span className="text-[19px] font-semibold">{label}</span>
-        {onReset && (
-          <button onClick={(e) => (e.stopPropagation(), onReset())} className="ml-auto rounded-full border border-line px-4 py-1.5 text-[16px] font-semibold text-muted transition hover:border-ink hover:text-ink active:scale-95">
-            Reset demo
-          </button>
-        )}
-      </div>
-      <div className="min-h-0 flex-1">{children}</div>
-    </div>
-  );
-}
-
-function ThumbDemo({ img, text }: { img: string; text: string }) {
-  return (
-    <div className="grid h-full place-items-center p-8 text-center">
-      <div>
-        <img src={img} alt="" className="illus mx-auto h-[220px] w-auto" />
-        <p className="mt-4 text-[26px] font-semibold text-muted">{text}</p>
-      </div>
-    </div>
-  );
-}
-
-function S6Ux({ thumb, resetKey, onReset }: SlideProps) {
-  return (
-    <div className={`relative grid h-full w-full grid-cols-[560px_1fr] gap-12 ${pad}`}>
-      <div>
-        <Kicker>The module&rsquo;s UX</Kicker>
-        <Title className="mt-3 text-[52px]">Every interaction has a reason</Title>
-        <ul className="mt-6 grid gap-2.5">
-          {UX.map((u, i) => (
-            <motion.li key={i} className="group rounded-[20px] bg-tray px-5 py-3 ring-1 ring-line" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.08, ease: EASE }} whileHover={{ x: 6 }}>
-              <p className="text-[21px] font-semibold leading-tight">{u.choice}</p>
-              <p className="mt-1 text-[17px] leading-snug text-muted">
-                {u.why}. <span className="font-semibold text-red-2">{u.p}</span>
-              </p>
-            </motion.li>
-          ))}
-        </ul>
-      </div>
-      <DemoFrame label="Live from the module: Jamie's day" onReset={onReset} thumb={thumb} className="mt-2 h-[742px]">
-        {thumb ? (
-          <ThumbDemo img="/art/jamie-run.webp" text="Live demo: drag a meal onto Jamie's day" />
-        ) : (
-          <div className="h-full overflow-auto px-7 pb-6 pt-5 [zoom:1.18]">
-            <p className="mb-3 text-[15px] text-muted">Drag a snack, meal or big meal onto the day. Tap one to resize or remove it.</p>
-            <DaySimulator key={resetKey} />
-          </div>
-        )}
-      </DemoFrame>
-    </div>
-  );
-}
-
-/* ───────────────────────── 7 · Where learners slowed down ───────────────────────── */
-
-const LEARN_MIN = [3.7, 2.1, 2.4, 2.5, 2.6];
-const TASKS = [
-  { t: "Jamie's exam breakfast", i: 2, a: 97, b: null },
-  { t: "Which one lasts?", i: 2, a: 74, b: 86 },
-  { t: "Size three servings", i: 4, a: 66, b: 50 },
-  { t: "Alex's protein", i: 3, a: 59, b: 31 },
-  { t: "Maya's practice day", i: 3, a: 44, b: 17 },
-  { t: "Read an energy label", i: 1, a: 40, b: 67 },
-  { t: "Riley's lunch", i: 4, a: 38, b: 25 },
-  { t: "Help Lee", i: 5, a: 28, b: 22 },
-  { t: "Plan Jamie's whole day", i: 5, a: 12, b: 4, hot: true },
-  { t: "Pack the buckets", i: 1, a: 3, b: 3, hot: true },
-] as const;
-
-function S7Slow({ step }: SlideProps) {
-  return (
-    <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>What the logs show (8,379 events, 32 finishers)</Kicker>
-      <Title className="mt-3">Where learners slowed down</Title>
-      <div className="mt-8 grid grid-cols-[600px_1fr] gap-14">
-        <div>
-          <p className="text-[22px] font-semibold">Minutes on lesson slides, typical learner</p>
-          <div className="mt-5 grid gap-2.5">
-            {LEARN_MIN.map((m, i) => (
-              <div key={i} className="grid grid-cols-[170px_1fr_90px] items-center gap-3">
-                <span className="flex items-center gap-2.5 text-[19px]">
-                  <span className="grid h-8 w-8 place-items-center rounded-full text-[16px] font-bold" style={{ background: IDEA[i].bg, color: IDEA[i].fg }}>
-                    {i + 1}
-                  </span>
-                  {IDEA[i].word.charAt(0) + IDEA[i].word.slice(1).toLowerCase()}
-                </span>
-                <GrowBar value={m} max={4} color={i === 0 ? "var(--red)" : "color-mix(in srgb, var(--ink) 55%, transparent)"} delay={i * 0.08} height={26} />
-                <span className={`whitespace-nowrap text-[21px] font-semibold tabular-nums ${i === 0 ? "text-red-2" : ""}`}>{m} min</span>
-              </div>
+      <At at={7.8} className="mt-10 flex items-center gap-5 rounded-[22px] bg-night px-6 py-4 text-porcelain">
+        <div className="w-[150px] shrink-0 text-[16px] font-semibold leading-tight text-porcelain/70">{morph < 0.5 ? "The module, Milestone 4" : "The module, final"}</div>
+        <div className="relative h-[46px] flex-1">
+          <div className="absolute inset-0 flex gap-2" style={{ opacity: 1 - morph }}>
+            {BEFORE.map((b, i) => (
+              <span key={b} className={`flex flex-1 items-center justify-center rounded-xl px-2 text-center text-[15px] ${i === 1 ? "bg-red/40 line-through decoration-2" : "bg-white/10"}`}>
+                {b}
+              </span>
             ))}
           </div>
-          <div className="relative mt-7 h-[250px]">
-            <AnimatePresence mode="wait" initial={false}>
-              {step < 2 ? (
-                <motion.div key="speed" className="grid grid-cols-2 gap-4 text-[18px]" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                  <div className="rounded-[20px] bg-wrong-tint p-4">
-                    <p className="font-semibold text-red-2">Slowest slides (median)</p>
-                    <p className="mt-1.5 leading-relaxed">Jamie&rsquo;s day simulator 64 s<br />Small amounts, big jobs 62 s<br />Maya&rsquo;s practice day 56 s<br />Four buckets 49 s</p>
-                  </div>
-                  <div className="rounded-[20px] bg-ok-tint p-4">
-                    <p className="font-semibold text-ok">Quickest</p>
-                    <p className="mt-1.5 leading-relaxed">Hand measures 14 s<br />Same shelf 15 s<br />Supplements 15 s</p>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div key="hot" className="grid gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <div className="rounded-[20px] bg-night px-5 py-3.5 text-porcelain">
-                    <p className="text-[21px] font-semibold">Hot spot 1: Part 1, foods with several roles</p>
-                    <p className="mt-1 text-[17px] leading-snug text-porcelain/75">Longest lessons; pantry sort 3% first try; 4 of the 5 who quit left in the lessons.</p>
-                  </div>
-                  <div className="rounded-[20px] bg-night px-5 py-3.5 text-porcelain">
-                    <p className="text-[21px] font-semibold">Hot spot 2: planning a whole day</p>
-                    <p className="mt-1 text-[17px] leading-snug text-porcelain/75">12% first try and the most pauses over 2 minutes: the skills our CTA flagged.</p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <div className="absolute inset-0 flex gap-2" style={{ opacity: morph }}>
+            {IDEA.map((s) => (
+              <span key={s.n} className="flex flex-1 items-center justify-center whitespace-nowrap rounded-xl text-[14px] font-semibold ring-1 ring-white/25" style={{ background: s.bg, color: s.fg }}>
+                {s.n} {s.title}
+              </span>
+            ))}
           </div>
         </div>
-        <Reveal on={step >= 1}>
-          <div className="flex items-baseline justify-between">
-            <p className="text-[22px] font-semibold">Try-it tasks: right on the first try</p>
-            <p className="flex items-center gap-4 text-[16px] text-muted">
-              <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-ok" /> first try</span>
-              <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-ink/35" /> second try, of misses</span>
-            </p>
+        <span className="shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-[14px]">Coherence: equations and BMI cut</span>
+      </At>
+    </div>
+  );
+}
+
+/* ───────────── 8 · Why the module looks this way (demo 1) ───────────── */
+
+function S8() {
+  return (
+    <div className="relative grid h-full w-full grid-cols-[760px_1fr] gap-8 px-[80px] pb-[90px] pt-[52px]">
+      <div>
+        <Head k="Principles, on the real screens" title="Why the module looks this way" size={50} />
+        <div className="mt-5 overflow-hidden rounded-[26px] bg-tray px-5 pb-3 pt-4 ring-1 ring-line">
+          <div className="mb-2 flex items-center gap-2 text-[16px] font-semibold">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute h-full w-full animate-ping rounded-full bg-red opacity-60" />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-red" />
+            </span>
+            Big idea 5, Jamie&rsquo;s day: practice by doing, feedback at once
           </div>
-          <div className="mt-4 grid gap-2">
-            {TASKS.map((t, i) => {
-              const hot = "hot" in t && t.hot;
-              return (
-                <motion.div key={t.t} className={`grid grid-cols-[260px_1fr_56px] items-center gap-3 rounded-xl px-2 py-1 ${hot && step >= 2 ? "bg-wrong-tint" : ""}`} animate={{ scale: hot && step >= 2 ? 1.02 : 1 }} transition={{ type: "spring", stiffness: 260, damping: 20 }}>
-                  <span className={`text-[18.5px] ${hot && step >= 2 ? "font-bold text-red-2" : ""}`}>{t.t}</span>
-                  <div className="grid gap-1">
-                    <GrowBar value={t.a} color={hot ? "var(--red)" : "var(--ok)"} run={step >= 1} delay={0.1 + i * 0.05} height={15} />
-                    {t.b !== null && <GrowBar value={t.b} color="color-mix(in srgb, var(--ink) 35%, transparent)" run={step >= 1} delay={0.3 + i * 0.05} height={6} />}
-                  </div>
-                  <span className={`text-[19px] font-semibold tabular-nums ${hot ? "text-red-2" : ""}`}>{t.a}%</span>
-                </motion.div>
-              );
-            })}
+          <div style={{ zoom: 0.83 }}>
+            <AutoJamie />
           </div>
-        </Reveal>
+        </div>
+      </div>
+      <div className="grid h-[752px] grid-cols-2 grid-rows-3 gap-3 pt-1">
+        <Tile principle="Pretraining: key terms first" evidence={<>Calories per gram: <b>50% → 84%</b> on the test</>}>
+          <PretrainDemo />
+        </Tile>
+        <Tile principle="Segmenting: short slides, Next unlocks" evidence={<><b>160 of 160</b> visits finished Learn first; longer reading → better first try (<b>48% vs 43%</b>)</>}>
+          <SegmentDemo />
+        </Tile>
+        <Tile principle="Multimedia: open baskets of foods" evidence={<>Sorted the fats well → fat item <b>82% vs 40%</b> right (p = .003)</>}>
+          <BucketDemo />
+        </Tile>
+        <Tile principle="Contiguity: kcal under each food" evidence={<>In-slide food comparisons: <b>81–84%</b> right on the first try</>}>
+          <ContiguityDemo />
+        </Tile>
+        <Tile principle="Practice + explanatory feedback" evidence={<>First-try accuracy predicts the post-check (<b>ρ = .41</b>), beyond the pre-check</>}>
+          <FeedbackDemo />
+        </Tile>
+        <Tile principle="Personalization + embodiment: Bo" tone="dark" evidence={<><b>16 of 32</b> turned Bo&rsquo;s voice on; 8 replayed a line</>}>
+          <BoDemo />
+        </Tile>
       </div>
     </div>
   );
 }
 
-/* ───────────────────────── 8 · A vs B, live ───────────────────────── */
+/* ───────────── 9 · Treatment vs control (demo 2) ───────────── */
 
-const FLOW_A = ["Answer", "Feedback", "Key points"];
-const FLOW_B = ["Answer", "Write one sentence", "Feedback", "Tick the points you made"];
-
-function Flow({ steps, color, extra }: { steps: string[]; color: string; extra: number[] }) {
+function S9() {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {steps.map((s, i) => (
-        <div key={s} className="flex items-center gap-2">
-          <motion.span
-            className={`rounded-full px-3 py-1 text-[15px] font-semibold ${extra.includes(i) ? "text-white" : "bg-ink/[0.07]"}`}
-            style={extra.includes(i) ? { background: color } : undefined}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + i * 0.12 }}
-          >
-            {s}
-          </motion.span>
-          {i < steps.length - 1 && <span className="text-[15px] text-muted">→</span>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function S8Ab({ thumb, resetKey, onReset }: SlideProps) {
-  const [k, setK] = useState({ A: 0, B: 0 });
-  const pane = (c: "A" | "B") => (
-    <DemoFrame
-      label={c === "A" ? "A · control: answer, then feedback" : "B · self-explain: write, then compare"}
-      onReset={() => setK((x) => ({ ...x, [c]: x[c] + 1 }))}
-      thumb={thumb}
-      className="h-[612px]"
-    >
-      {thumb ? (
-        <ThumbDemo img="/art/jamie-focused.webp" text={`Live: Jamie's exam breakfast, version ${c}`} />
-      ) : (
-        <div className="h-full overflow-auto px-5 py-4 [zoom:0.7]">
-          <ExamBreakfastTask key={`${c}-${k[c]}-${resetKey ?? 0}`} condition={c} onDone={() => {}} />
-        </div>
-      )}
-    </DemoFrame>
-  );
-  void onReset;
-  return (
-    <div className="relative h-full w-full px-[64px] pb-[88px] pt-[44px]">
-      <div className="flex items-end justify-between">
+    <div className="relative h-full w-full px-[64px] pb-[80px] pt-[44px]">
+      <div className="grid grid-cols-[1fr_1fr_1.15fr] items-start gap-5">
         <div>
-          <Kicker>Treatment vs control</Kicker>
-          <Title className="mt-1 text-[56px]">Only this step differs</Title>
+          <p className="text-[21px] font-semibold text-red-2">The A/B test</p>
+          <h2 className="font-display mt-1 text-[46px] font-bold leading-[1.0]">Only one step differs</h2>
         </div>
-        <p className="mb-1 max-w-[440px] text-right text-[18px] leading-snug text-muted">Same lessons, same Try-it task, at all five tasks. Self-explanation with comparison to an expert, after Chi.</p>
+        <At at={0.3} className="rounded-[18px] bg-tray px-4 py-3 ring-1 ring-line">
+          <p className="text-[13px] font-semibold text-muted">Research question</p>
+          <p className="text-[16px] leading-snug">Does writing a one-sentence explanation, then comparing it with the expert&rsquo;s, help more than reading the same expert explanation?</p>
+        </At>
+        <At at={0.6} className="rounded-[18px] bg-tray px-4 py-3 ring-1 ring-line">
+          <p className="text-[13px] font-semibold text-muted">Held constant, and the one change</p>
+          <p className="text-[16px] leading-snug">
+            Same lessons, tasks, feedback and expert explanation. <span className="font-semibold text-red-2">B adds: write one sentence before feedback, then tick the key points it made</span>, at all 5 Try-it tasks.
+          </p>
+        </At>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-8">
-        <div className="grid content-start gap-3">
-          <Flow steps={FLOW_A} color={A_COLOR} extra={[]} />
-          {pane("A")}
-        </div>
-        <div className="grid content-start gap-3">
-          <Flow steps={FLOW_B} color={B_COLOR} extra={[1, 3]} />
-          {pane("B")}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ───────────────────────── 9 · Why this principle ───────────────────────── */
-
-function S9Why({ step }: SlideProps) {
-  const cards = [
-    { k: "Our CTA's gap", body: "Novices named good foods but couldn't say why a choice fits the situation.", tone: "bg-tray ring-1 ring-line" },
-    { k: "So B practices exactly that", body: "“Which idea does your choice use, and why does it help here?”", tone: "bg-red text-white", serif: true },
-    { k: "And we measure it", body: "Item 9: in one sentence, why would peanut butter help Riley's plain white roll last through a 3-hour class?", tone: "bg-night text-porcelain" },
-  ];
-  return (
-    <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>Why self-explanation, here</Kicker>
-      <Title className="mt-3 max-w-[1300px]">Self-explanation targets sense-making, the kind of knowledge our learners were missing.</Title>
-      <div className="mt-16 grid grid-cols-[1fr_80px_1fr_80px_1fr] items-stretch">
-        {cards.map((c, i) => (
-          <div key={i} className="contents">
-            <Reveal on={step >= i} className={`flex flex-col rounded-[30px] p-8 ${c.tone}`}>
-              <p className="text-[21px] font-semibold opacity-75">{c.k}</p>
-              <p className={`mt-4 leading-snug ${c.serif ? "font-serif text-[34px] italic" : "text-[28px] font-semibold"}`}>{c.body}</p>
-            </Reveal>
-            {i < 2 && (
-              <div className="grid place-items-center">
-                <DrawArrow on={step >= i + 1} w={70} />
-              </div>
-            )}
+      <div className="mt-5 grid grid-cols-2 gap-8">
+        {(["A", "B"] as const).map((v) => (
+          <div key={v} className="rounded-[26px] bg-tray px-5 pb-4 pt-3 ring-1 ring-line" style={{ boxShadow: v === "B" ? "0 0 0 3px #c8402a" : undefined }}>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="rounded-full px-3 py-1 text-[15px] font-bold text-white" style={{ background: v === "A" ? A_C : B_C }}>
+                {v === "A" ? "A · control" : "B · self-explain"}
+              </span>
+              <span className="text-[15px] text-muted">{v === "A" ? "answer → feedback → key points" : "answer → write → feedback → tick key points"}</span>
+            </div>
+            <div style={{ zoom: 0.86 }}>
+              <AutoAB version={v} />
+            </div>
           </div>
         ))}
       </div>
-      <Reveal on={step >= 2} delay={0.3} className="mt-12 flex items-center gap-4 text-[26px]">
-        <Principle>KLI: match the learning process to the knowledge</Principle>
-        <span className="text-muted">Lessons and practice are shared, so any difference comes from writing.</span>
-      </Reveal>
+      <p className="absolute bottom-[84px] left-[64px] text-[15px] text-muted">Hypothesis: B gains more, most on the written and transfer items. Self-explanation compared with an expert, after Chi (1989, 1994).</p>
     </div>
   );
 }
 
-/* ───────────────────────── 10 · Method ───────────────────────── */
+/* ───────────── 10 · Why this principle, aligned ───────────── */
 
-const STAGES = [
-  { t: "Consent", s: "and two background questions" },
-  { t: "Pre-check", s: "10 items" },
-  { t: "Module", s: "5 big ideas, about 30 min" },
-  { t: "Post-check", s: "10 matched items, new foods" },
-  { t: "Survey", s: "6 ratings and a comment" },
-];
-
-function Dots({ n, filled, color, delay = 0, run }: { n: number; filled: number; color: string; delay?: number; run: boolean }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {Array.from({ length: n }).map((_, i) => (
-        <motion.span
-          key={i}
-          className="h-[26px] w-[26px] rounded-full"
-          style={i < filled ? { background: color } : { boxShadow: `inset 0 0 0 2.5px ${color}`, opacity: 0.55 }}
-          initial={false}
-          animate={run ? { scale: 1, opacity: i < filled ? 1 : 0.55 } : { scale: 0, opacity: 0 }}
-          transition={{ delay: run ? delay + i * 0.025 : 0, type: "spring", stiffness: 400, damping: 20 }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function S10Method({ step }: SlideProps) {
+function S10() {
+  const t = useSeconds({ stillAt: 20 });
+  const cards = [
+    { k: "Goal 2", b: "Choose a snack or meal with steady energy, and explain why", tone: { background: IDEA[1].bg, color: IDEA[1].fg } },
+    { k: "CTA gap", b: "“I put like proteins into it… those are good, right?” She could choose, not say why.", tone: { background: "#fffaf1", boxShadow: "0 0 0 1px #e2d3b9" } },
+    { k: "B's prompt", b: "“Which idea does your choice use, and why does it help here?”", tone: { background: "#c8402a", color: "#ffffff" } },
+    { k: "Test item 9", b: "Riley eats a plain white roll before a 3-hour class. In one sentence, why could peanut butter help?", tone: { background: "#24160f", color: "#f4ecdd" } },
+  ];
+  const lit = Math.min(4, Math.floor((t - 0.3) / 0.9) + 1);
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>The experiment</Kicker>
-      <Title className="mt-3">How we ran it</Title>
-      <div className="mt-12 flex items-stretch gap-3">
-        {STAGES.map((s, i) => (
-          <motion.div
-            key={s.t}
-            className={`relative flex-1 rounded-[24px] px-6 py-5 ${s.t === "Module" ? "bg-night text-porcelain" : "bg-tray ring-1 ring-line"}`}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.1, ease: EASE }}
-          >
-            <p className="text-[28px] font-semibold">{s.t}</p>
-            <p className={`mt-1 text-[19px] ${s.t === "Module" ? "text-porcelain/70" : "text-muted"}`}>{s.s}</p>
-            {s.t === "Module" && <p className="mt-3 text-[17px] font-semibold text-[#e9b949]">A or B differs here only</p>}
+      <Head k="Alignment" title="Goal, gap, treatment and measure line up" />
+      <div className="relative mt-12 grid grid-cols-4 gap-8">
+        <div className="absolute left-[10%] right-[10%] top-1/2 h-[4px] -translate-y-1/2 rounded bg-ink/10" />
+        <div className="absolute left-[10%] top-1/2 h-[4px] -translate-y-1/2 rounded bg-red" style={{ width: `${Math.max(0, Math.min(1, (t - 0.3) / 3.2)) * 80}%` }} />
+        {cards.map((c, i) => (
+          <motion.div key={c.k} className="relative z-10 flex h-[300px] flex-col rounded-[26px] p-6" style={c.tone} initial={false} animate={{ opacity: i < lit ? 1 : 0.15, y: i < lit ? 0 : 16 }} transition={{ ease: EASE, duration: 0.5 }}>
+            <p className="text-[18px] font-semibold opacity-75">{c.k}</p>
+            <p className="mt-3 text-[25px] font-semibold leading-snug">{c.b}</p>
           </motion.div>
         ))}
       </div>
-      <div className="mt-12 grid grid-cols-[1fr_1fr_520px] gap-10">
-        <Reveal on={step >= 1} className="rounded-[28px] bg-tray p-7 ring-1 ring-line">
-          <p className="text-[24px] font-semibold">A · control</p>
-          <p className="mt-1 text-[19px] text-muted">16 started, 16 finished</p>
-          <div className="mt-5">
-            <Dots n={16} filled={16} color={A_COLOR} run={step >= 1} />
+      <At at={4} className="mt-10 grid grid-cols-2 gap-6">
+        <div className="rounded-[22px] bg-tray px-6 py-4 ring-1 ring-line">
+          <p className="text-[16px] font-semibold text-muted">KLI: facts</p>
+          <p className="mt-1 text-[21px] leading-snug">Energy per gram, which vitamins are stored. Learned through practice and feedback, which both versions get.</p>
+        </div>
+        <div className="rounded-[22px] bg-red-2 px-6 py-4 text-white">
+          <p className="text-[16px] font-semibold text-white/75">KLI: principles</p>
+          <p className="mt-1 text-[21px] leading-snug">Why a meal lasts, why spread protein. Learned through sense-making, which is what B adds.</p>
+        </div>
+      </At>
+    </div>
+  );
+}
+
+/* ───────────── 11 · Who took part, and how we ran it ───────────── */
+
+function Dots({ n, filled, color, at = 0, size = 22 }: { n: number; filled: number; color: string; at?: number; size?: number }) {
+  const on = useOn(at);
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {Array.from({ length: n }).map((_, i) => (
+        <motion.span key={i} className="rounded-full" style={{ width: size, height: size, ...(i < filled ? { background: color } : { boxShadow: `inset 0 0 0 2.5px ${color}` }) }} initial={false} animate={on ? { scale: 1, opacity: i < filled ? 1 : 0.5 } : { scale: 0, opacity: 0 }} transition={{ delay: on ? i * 0.025 : 0, type: "spring", stiffness: 400, damping: 20 }} />
+      ))}
+    </div>
+  );
+}
+function Stack({ parts, at }: { parts: { n: number; c: string; l: string }[]; at: number }) {
+  const on = useOn(at);
+  return (
+    <div>
+      <div className="flex h-[30px] gap-[3px] overflow-hidden rounded-lg">
+        {parts.map((p, i) => (
+          <motion.span key={p.l} className="grid place-items-center overflow-hidden text-[14px] font-bold text-white" style={{ background: p.c }} initial={false} animate={{ flexGrow: on ? p.n : 0.001 }} transition={{ delay: i * 0.1, duration: 0.7, ease: EASE }}>
+            {p.n > 1 ? p.n : ""}
+          </motion.span>
+        ))}
+      </div>
+      <div className="mt-1.5 flex flex-wrap gap-x-4 text-[14px] text-muted">
+        {parts.map((p) => (
+          <span key={p.l} className="flex items-center gap-1.5">
+            <i className="h-2.5 w-2.5 rounded-sm" style={{ background: p.c }} />
+            {p.l} ({p.n})
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+const FLOW = ["Consent", "Pre-check, 10 items", "Module, version A or B", "Post-check, 10 matched items", "Survey, 6 ratings"];
+
+function S11() {
+  const t = useSeconds({ loop: 6, stillAt: 5 });
+  const dot = Math.round((t / 6) * (FLOW.length - 1));
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Participants and procedure" title="Who took part, and how we ran it" />
+      <div className="mt-8 grid grid-cols-[1fr_1fr] gap-12">
+        <div className="grid content-start gap-4">
+          <div className="grid grid-cols-[150px_1fr_1fr] gap-x-5 border-b border-line pb-2 text-[16px] font-semibold text-muted">
+            <span />
+            <span>Target learners</span>
+            <span>Our 32 finishers</span>
           </div>
-        </Reveal>
-        <Reveal on={step >= 1} delay={0.1} className="rounded-[28px] bg-tray p-7 ring-1 ring-line">
-          <p className="text-[24px] font-semibold text-red-2">B · self-explain</p>
-          <p className="mt-1 text-[19px] text-muted">21 started, 16 finished (4 left during lessons)</p>
-          <div className="mt-5">
-            <Dots n={21} filled={16} color={B_COLOR} run={step >= 1} delay={0.2} />
+          <At at={0.3} className="grid grid-cols-[150px_1fr_1fr] items-start gap-x-5">
+            <span className="text-[19px] font-bold">Who</span>
+            <span className="text-[19px]">College students, 18+</span>
+            <Stack at={0.5} parts={[{ n: 18, c: "#8f1d3a", l: "Undergrad" }, { n: 13, c: "#3b1f14", l: "Graduate" }, { n: 1, c: "#a58a7c", l: "Other" }]} />
+          </At>
+          <At at={1.0} className="grid grid-cols-[150px_1fr_1fr] items-start gap-x-5">
+            <span className="text-[19px] font-bold">Nutrition training</span>
+            <span className="text-[19px]">None formal</span>
+            <Stack at={1.2} parts={[{ n: 28, c: "#4f7a2b", l: "None or informal" }, { n: 4, c: "#b86e00", l: "A course" }]} />
+          </At>
+          <At at={1.6} className="text-[17px] leading-snug text-muted">
+            24 learned from social media, fitness or reading. A close match, a little older. Recruited through CMU, a research group and personal networks.
+          </At>
+          <At at={2.1} className="grid gap-3 rounded-[22px] bg-tray p-5 ring-1 ring-line">
+            <div className="flex items-center gap-4">
+              <span className="w-[130px] shrink-0 text-[18px] font-bold">A · control</span>
+              <Dots n={16} filled={16} color={A_C} at={2.2} />
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="w-[130px] shrink-0 text-[18px] font-bold text-red-2">B · self-explain</span>
+              <Dots n={21} filled={16} color={B_C} at={2.4} />
+            </div>
+            <p className="text-[16px] leading-snug text-muted">38 started, 32 finished, 16 per version; 5 more started B but left. Groups started equal: pre-check 72% vs 69%, p = .47.</p>
+          </At>
+        </div>
+        <div className="grid content-start gap-6">
+          <div className="rounded-[22px] bg-night px-6 pb-6 pt-5 text-porcelain">
+            <p className="text-[16px] font-semibold text-porcelain/60">Every learner, about 45 minutes, online</p>
+            <div className="mt-5 grid gap-3">
+              {FLOW.map((f, i) => (
+                <div key={f} className="flex items-center gap-4">
+                  <motion.span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[16px] font-bold" animate={{ backgroundColor: dot === i ? "#e9b949" : "rgba(255,255,255,0.1)", color: dot === i ? "#24160f" : "#f4ecdd", scale: dot === i ? 1.12 : 1 }}>
+                    {i + 1}
+                  </motion.span>
+                  <span className={`text-[21px] ${i === 2 ? "font-bold text-[#e9b949]" : ""}`}>{f}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </Reveal>
-        <Reveal on={step >= 1} delay={0.25} className="grid content-start gap-4 text-[22px] leading-snug">
-          <p>
-            <span className="font-semibold">Balanced assignment.</span> Each new learner went to the version with fewer people, so the group depended on arrival time, not on who they were.
-          </p>
-          <p>
-            <span className="font-semibold">Equal at the start:</span> pre-check 72% vs 69%, p = .47.
-          </p>
-          <p className="text-muted">Measured: gain, factual vs applied items, time, survey.</p>
-        </Reveal>
+          <At at={1.4} className="rounded-[22px] bg-tray px-6 py-4 ring-1 ring-line">
+            <p className="text-[16px] font-semibold text-muted">Assignment</p>
+            <p className="mt-1 text-[19px] leading-snug">Each new learner went to the version with fewer people (finished plus active), so the group depended on arrival time, not on who they were.</p>
+            <p className="mt-3 text-[16px] font-semibold text-muted">Measures</p>
+            <p className="mt-1 text-[19px] leading-snug">Pre/post gain, factual vs applied items, every click and minute logged, a 6-item survey</p>
+          </At>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ───────────────────────── 11 · Results ───────────────────────── */
+/* ───────────── 12 · What we found ───────────── */
 
 const IND = {
   A: [[5, 7], [6, 9], [8, 8], [8, 8], [6, 6], [6, 7], [6, 7], [9, 9], [5, 8], [7, 8], [6, 7], [6, 4], [7, 9], [7, 9], [5, 5], [7, 8]],
   B: [[6, 6], [7, 8], [5, 7], [8, 9], [6, 8], [7, 7], [6, 5], [5, 8], [7, 7], [7, 6], [7, 6], [4, 9], [8, 8], [5, 8], [4, 7], [7, 7]],
 };
-
-function Slope({ run }: { run: boolean }) {
-  const W = 560,
-    H = 420;
-  const y = (p: number) => 30 + (1 - (p - 40) / 60) * (H - 80);
+function Slope({ at }: { at: number }) {
+  const run = useOn(at);
+  const W = 520;
+  const H = 400;
+  const y = (p: number) => 34 + (1 - (p - 40) / 60) * (H - 84);
   const groups = [
-    { k: "A" as const, x0: 70, x1: 230, c: "#24160f", m: [72, 83], g: "+10" },
-    { k: "B" as const, x0: 330, x1: 490, c: "#c8402a", m: [69, 81], g: "+12" },
+    { k: "A" as const, x0: 70, x1: 210, c: A_C, m: [72, 83], g: "+10" },
+    { k: "B" as const, x0: 320, x1: 460, c: B_C, m: [69, 81], g: "+12" },
   ];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
       {[40, 60, 80, 100].map((p) => (
         <g key={p}>
-          <line x1={40} x2={W - 20} y1={y(p)} y2={y(p)} stroke="#e2d3b9" />
+          <line x1={40} x2={W - 10} y1={y(p)} y2={y(p)} stroke="#e2d3b9" />
           <text x={34} y={y(p) + 5} textAnchor="end" fontSize="14" fill="#76645a">
             {p}%
           </text>
@@ -669,21 +727,11 @@ function Slope({ run }: { run: boolean }) {
       ))}
       {groups.map((g, gi) => (
         <g key={g.k}>
-          <text x={(g.x0 + g.x1) / 2} y={16} textAnchor="middle" fontSize="18" fontWeight="700" fill={g.c}>
+          <text x={(g.x0 + g.x1) / 2} y={18} textAnchor="middle" fontSize="18" fontWeight="700" fill={g.c}>
             {g.k === "A" ? "A · control" : "B · self-explain"}
           </text>
           {IND[g.k].map(([a, b], i) => (
-            <motion.line
-              key={i}
-              x1={g.x0}
-              x2={g.x1}
-              y1={y((a / 9) * 100) + (i % 3) - 1}
-              initial={false}
-              animate={{ y2: run ? y((b / 9) * 100) + (i % 3) - 1 : y((a / 9) * 100), opacity: run ? 0.28 : 0 }}
-              transition={{ duration: 0.9, delay: run ? gi * 0.3 + i * 0.02 : 0, ease: EASE }}
-              stroke={g.c}
-              strokeWidth={1.6}
-            />
+            <motion.line key={i} x1={g.x0} x2={g.x1} y1={y((a / 9) * 100) + (i % 3) - 1} initial={false} animate={{ y2: run ? y((b / 9) * 100) + (i % 3) - 1 : y((a / 9) * 100), opacity: run ? 0.28 : 0 }} transition={{ duration: 0.9, delay: run ? gi * 0.3 + i * 0.02 : 0, ease: EASE }} stroke={g.c} strokeWidth={1.6} />
           ))}
           <motion.line x1={g.x0} x2={g.x1} y1={y(g.m[0])} initial={false} animate={{ y2: run ? y(g.m[1]) : y(g.m[0]), opacity: run ? 1 : 0 }} transition={{ duration: 1, delay: run ? 0.5 + gi * 0.3 : 0, ease: EASE }} stroke={g.c} strokeWidth={6} strokeLinecap="round" />
           <motion.g initial={false} animate={{ opacity: run ? 1 : 0 }} transition={{ delay: run ? 1.2 + gi * 0.3 : 0 }}>
@@ -693,78 +741,221 @@ function Slope({ run }: { run: boolean }) {
             <text x={g.x1 + 10} y={y(g.m[1]) + 6} fontSize="20" fontWeight="700" fill={g.c}>
               {g.m[1]}
             </text>
-            <text x={(g.x0 + g.x1) / 2} y={y((g.m[0] + g.m[1]) / 2) - 16} textAnchor="middle" fontSize="22" fontWeight="800" fill={g.c}>
+            <text x={(g.x0 + g.x1) / 2} y={y((g.m[0] + g.m[1]) / 2) - 18} textAnchor="middle" fontSize="22" fontWeight="800" fill={g.c}>
               {g.g} pts
             </text>
           </motion.g>
-          <text x={g.x0} y={H - 18} textAnchor="middle" fontSize="15" fill="#76645a">
-            before
+          <text x={g.x0} y={H - 16} textAnchor="middle" fontSize="15" fill="#76645a">
+            pre
           </text>
-          <text x={g.x1} y={H - 18} textAnchor="middle" fontSize="15" fill="#76645a">
-            after
+          <text x={g.x1} y={H - 16} textAnchor="middle" fontSize="15" fill="#76645a">
+            post
           </text>
         </g>
       ))}
     </svg>
   );
 }
-
-function PairBars({ label, pre, post, run, delay = 0, note }: { label: string; pre: number; post: number; run: boolean; delay?: number; note?: string }) {
+function PrePost({ label, a, b, at, note }: { label: string; a: [number, number]; b: [number, number]; at: number; note: string }) {
+  const run = useOn(at);
+  const rows: [string, [number, number], string][] = [
+    ["A", a, A_C],
+    ["B", b, B_C],
+  ];
   return (
     <div>
-      <div className="flex items-baseline justify-between">
-        <p className="text-[22px] font-semibold">{label}</p>
-        <p className="text-[22px] font-semibold tabular-nums">
-          <CountUp to={pre} run={run} delay={delay} />% → <CountUp to={post} run={run} delay={delay + 0.3} />%
-        </p>
-      </div>
-      <div className="mt-2 grid gap-1.5">
-        <GrowBar value={pre} color="color-mix(in srgb, var(--ink) 28%, transparent)" run={run} delay={delay} height={14} />
-        <GrowBar value={post} color="var(--ok)" run={run} delay={delay + 0.3} height={14} />
-      </div>
-      {note && <p className="mt-1.5 text-[17px] text-muted">{note}</p>}
+      <p className="text-[20px] font-bold">{label}</p>
+      {rows.map(([v, [pre, post], c]) => (
+        <div key={v} className="mt-1.5 grid grid-cols-[24px_1fr_96px] items-center gap-2">
+          <span className="text-[16px] font-bold" style={{ color: c }}>
+            {v}
+          </span>
+          <div className="relative h-[16px] rounded-md bg-ink/[0.07]">
+            <motion.div className="absolute inset-y-0 left-0 rounded-md" style={{ background: c }} initial={false} animate={{ width: run ? `${post}%` : "0%" }} transition={{ duration: 0.9, ease: EASE }} />
+            <motion.div className="absolute -inset-y-1 w-[3px] rounded bg-porcelain ring-1 ring-ink" initial={false} animate={{ left: run ? `${pre}%` : "0%" }} transition={{ duration: 0.9, ease: EASE }} />
+          </div>
+          <span className="text-[16px] font-semibold tabular-nums">
+            {pre} → {post}%
+          </span>
+        </div>
+      ))}
+      <p className="mt-1 text-[15px] text-muted">{note}</p>
     </div>
   );
 }
 
-function S11Results({ step }: SlideProps) {
+function S12() {
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>Results, 32 finishers</Kicker>
-      <Title className="mt-3">The module works. Writing didn&rsquo;t add more.</Title>
-      <div className="mt-10 grid grid-cols-[400px_560px_1fr] gap-12">
-        <div className="rounded-[30px] bg-night p-8 text-porcelain">
-          <p className="text-[22px] text-porcelain/70">Everyone, pre → post</p>
-          <p className="font-giant mt-4 whitespace-nowrap text-[100px] leading-none">
-            <CountUp to={71} />→<CountUp to={82} delay={0.4} />
-          </p>
-          <p className="mt-2 text-[22px] text-porcelain/70">percent correct, 9 scored items</p>
-          <div className="mt-8 inline-flex rounded-full bg-ok-tint px-4 py-1.5 text-[20px] font-bold text-ok">+11 points, p &lt; .001</div>
-          <p className="mt-8 text-[20px] leading-snug text-porcelain/80">Both groups rated it about 4.4 out of 5.</p>
+      <Head k="Results, 32 finishers" title="The module works. Writing didn't add more." />
+      <div className="mt-7 grid grid-cols-[360px_520px_1fr] gap-10">
+        <div className="grid content-start gap-4">
+          <div className="rounded-[26px] bg-night p-7 text-porcelain">
+            <p className="text-[18px] text-porcelain/70">Everyone, pre → post</p>
+            <p className="font-giant mt-3 whitespace-nowrap text-[92px]">
+              <CountUp to={71} />→<CountUp to={82} delay={0.4} />
+            </p>
+            <p className="text-[17px] text-porcelain/70">% correct on 9 scored items</p>
+            <span className="mt-4 inline-flex rounded-full bg-ok-tint px-4 py-1.5 text-[18px] font-bold text-ok">+11 points, p &lt; .001</span>
+          </div>
+          <At at={3.6} className="rounded-[22px] bg-tray px-5 py-4 ring-1 ring-line">
+            <p className="text-[16px] font-semibold text-muted">Biggest single items</p>
+            <div className="mt-2 grid gap-1.5 text-[17px]">
+              <span className="flex justify-between">
+                <span>Which vitamins are stored</span>
+                <b>38 → 88%</b>
+              </span>
+              <span className="flex justify-between">
+                <span>Calories per gram</span>
+                <b>50 → 84%</b>
+              </span>
+              <span className="flex justify-between text-red-2">
+                <span>Foods with several roles</span>
+                <b>47 → 50%</b>
+              </span>
+            </div>
+          </At>
         </div>
-        <Reveal on={step >= 1}>
-          <Slope run={step >= 1} />
-          <div className="mt-1 flex items-center justify-center gap-3">
-            <span className="rounded-full border-2 border-ink/20 px-4 py-1.5 text-[22px] font-bold">No real difference: p = .82</span>
+        <At at={0.9}>
+          <Slope at={1.0} />
+          <div className="mt-1 flex flex-col items-center gap-1">
+            <span className="rounded-full border-2 border-ink/25 px-4 py-1.5 text-[20px] font-bold">A vs B: p = .82, no real difference</span>
+            <span className="text-[15px] text-muted">Same answer comparing learners with the same pre-check: B − A = −1 pt</span>
           </div>
-        </Reveal>
-        <Reveal on={step >= 2} className="grid content-start gap-7">
-          <PairBars label="Factual items" pre={51} post={80} run={step >= 2} note="Vitamin storage 38 → 88%; calories per gram 50 → 84%" />
-          <PairBars label="Applied items" pre={80} post={82} run={step >= 2} delay={0.3} note="Started near the ceiling: little room to show a difference" />
-          <div className="rounded-[20px] bg-wrong-tint px-5 py-3.5 text-[19px] leading-snug">
-            <span className="font-semibold">Didn&rsquo;t land:</span> foods with several roles, 47 → 50%.
-          </div>
-        </Reveal>
+        </At>
+        <div className="grid content-start gap-6">
+          <At at={2.4}>
+            <PrePost label="Factual items" a={[52, 83]} b={[50, 77]} at={2.5} note="A +31 pts (p = .005), B +27 pts (p = .041)" />
+          </At>
+          <At at={3.0}>
+            <PrePost label="Applied items" a={[82, 82]} b={[78, 82]} at={3.1} note="A +0, B +4, n.s. Started near 80%: little room" />
+          </At>
+          <At at={4.2} className="rounded-[22px] bg-ok-tint px-5 py-3.5">
+            <p className="text-[18px] font-bold">Learners liked it: 4.4–4.6 of 5</p>
+            <p className="text-[15px] leading-snug">No survey item differed. Mental effort A 4.1 vs B 3.6 (p = .10), even though B wrote more.</p>
+          </At>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ───────────────────────── 12 · Why A ≈ B ───────────────────────── */
+/* ───────────── 13 · Where learners slowed down ───────────── */
 
-function Waffle({ run }: { run: boolean }) {
+const LEARN_MIN = [3.7, 2.1, 2.4, 2.5, 2.6];
+const TASKS = [
+  { t: "Jamie's exam breakfast", a: 97, b: null as number | null },
+  { t: "Which one lasts?", a: 74, b: 86 },
+  { t: "Size three servings", a: 66, b: 50 },
+  { t: "Alex's protein", a: 59, b: 31 },
+  { t: "Maya's practice day", a: 44, b: 17 },
+  { t: "Read an energy label", a: 40, b: 67 },
+  { t: "Riley's lunch", a: 38, b: 25 },
+  { t: "Help Lee", a: 28, b: 22 },
+  { t: "Plan Jamie's whole day", a: 12, b: 4, hot: true },
+  { t: "Pack the buckets", a: 3, b: 3, hot: true },
+];
+const CORR = [
+  { l: "Right on the first try", r: 0.41, p: "p = .021" },
+  { l: "Needed a second try", r: -0.46, p: "p = .008" },
+  { l: "More practice actions", r: -0.5, p: "p = .003" },
+  { l: "Minutes in the lesson", r: 0.04, p: "no link" },
+  { l: "Clicks while exploring", r: 0.03, p: "no link" },
+];
+
+function S13() {
+  const run1 = useOn(0.3);
+  const run2 = useOn(1.3);
+  const run3 = useOn(2.6);
   return (
-    <div className="grid max-w-[520px] grid-cols-[repeat(20,1fr)] gap-[4px]">
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Process data, 8,379 logged events" title="Where learners slowed down, and what predicted learning" size={50} />
+      <div className="mt-7 grid grid-cols-[380px_1fr_440px] gap-9">
+        <div>
+          <p className="text-[19px] font-bold">Minutes on Learn slides</p>
+          <div className="mt-3 grid gap-2.5">
+            {LEARN_MIN.map((m, i) => (
+              <div key={i} className="grid grid-cols-[34px_1fr_74px] items-center gap-2">
+                <span className="grid h-8 w-8 place-items-center rounded-full text-[15px] font-bold" style={{ background: IDEA[i].bg, color: IDEA[i].fg }}>
+                  {i + 1}
+                </span>
+                <GrowBar value={m} max={4} color={i === 0 ? "var(--red)" : "color-mix(in srgb, var(--ink) 50%, transparent)"} run={run1} delay={i * 0.08} height={22} />
+                <span className={`whitespace-nowrap text-[18px] font-semibold tabular-nums ${i === 0 ? "text-red-2" : ""}`}>{m} min</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[15px] text-muted">About 15 minutes in all, the same in A and B.</p>
+          <At at={3.6} className="mt-5 grid gap-2 rounded-[20px] bg-tray px-4 py-3.5 text-[16px] leading-snug ring-1 ring-line">
+            <p className="font-bold">UX in the logs</p>
+            <p>
+              <b>160 of 160</b> lesson visits reached the last Learn slide before Try-it.
+            </p>
+            <p>
+              <b>4 of the 5</b> who quit left during the lessons.
+            </p>
+            <p>
+              <b>10 of 32</b> finished on a phone; <b>16</b> turned Bo&rsquo;s voice on.
+            </p>
+          </At>
+        </div>
+        <div>
+          <div className="flex items-baseline justify-between">
+            <p className="text-[19px] font-bold">Try-it: right on the first try</p>
+            <span className="flex gap-3 text-[14px] text-muted">
+              <span className="flex items-center gap-1">
+                <i className="h-2.5 w-2.5 rounded-sm bg-ok" />
+                first
+              </span>
+              <span className="flex items-center gap-1">
+                <i className="h-2.5 w-2.5 rounded-sm bg-ink/35" />
+                second, of misses
+              </span>
+            </span>
+          </div>
+          <div className="mt-3 grid gap-1.5">
+            {TASKS.map((tk, i) => (
+              <div key={tk.t} className={`grid grid-cols-[200px_1fr_48px] items-center gap-2 rounded-lg px-1.5 py-0.5 ${tk.hot ? "bg-wrong-tint" : ""}`}>
+                <span className={`text-[16px] ${tk.hot ? "font-bold text-red-2" : ""}`}>{tk.t}</span>
+                <div className="grid gap-[3px]">
+                  <GrowBar value={tk.a} color={tk.hot ? "var(--red)" : "var(--ok)"} run={run2} delay={i * 0.05} height={13} />
+                  {tk.b !== null && <GrowBar value={tk.b} color="color-mix(in srgb, var(--ink) 35%, transparent)" run={run2} delay={0.3 + i * 0.05} height={5} />}
+                </div>
+                <span className={`text-[16px] font-semibold tabular-nums ${tk.hot ? "text-red-2" : ""}`}>{tk.a}%</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[15px] text-muted">The two hardest are the skills the CTA flagged. The second try fixed only 25% of misses.</p>
+        </div>
+        <div>
+          <p className="text-[19px] font-bold">What goes with a higher post-check</p>
+          <div className="relative mt-3 grid gap-2.5">
+            <div className="absolute bottom-0 left-1/2 top-0 w-px bg-ink/30" />
+            {CORR.map((c, i) => (
+              <div key={c.l}>
+                <p className="text-[15.5px]">
+                  {c.l} <span className="text-muted">({c.p})</span>
+                </p>
+                <div className="relative h-[16px]">
+                  <motion.div className="absolute top-0 h-full rounded" style={{ background: c.r > 0.2 ? "var(--ok)" : c.r < -0.2 ? "var(--red)" : "#bfae9c", ...(c.r >= 0 ? { left: "50%" } : { right: "50%" }) }} initial={false} animate={{ width: run3 ? `${Math.max(1.5, Math.abs(c.r) * 100)}%` : "0%" }} transition={{ delay: i * 0.1, duration: 0.8, ease: EASE }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <At at={3.4} className="mt-4 rounded-[20px] bg-night px-4 py-3.5 text-[16px] leading-snug text-porcelain">
+            First-try accuracy adds beyond the pre-check (p = .018): stronger practicers gained <b>+13</b> vs <b>+9</b> pts. Longer reading → better first try, <b>48% vs 43%</b> (p = .036).
+          </At>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── 14 · Why A ≈ B ───────────── */
+
+function Waffle({ at }: { at: number }) {
+  const run = useOn(at);
+  return (
+    <div className="grid max-w-[460px] grid-cols-[repeat(20,1fr)] gap-[4px]">
       {Array.from({ length: 80 }).map((_, i) => (
         <motion.i key={i} className={`block aspect-square rounded-[3px] ${i < 46 ? "bg-red" : "bg-ink/12"}`} initial={false} animate={{ scale: run ? 1 : 0 }} transition={{ delay: run ? i * 0.008 : 0, type: "spring", stiffness: 500, damping: 24 }} />
       ))}
@@ -772,131 +963,122 @@ function Waffle({ run }: { run: boolean }) {
   );
 }
 
-function S12WhyNull({ step }: SlideProps) {
+function S14() {
+  const r16 = useOn(1.6);
+  const r22 = useOn(2.2);
   const R = [
     {
-      head: "B wrote before seeing feedback",
-      viz: (on: boolean) => (
-        <div>
-          <Waffle run={on} />
-          <p className="mt-3 text-[19px]">
-            <span className="font-bold text-red-2">46 of 80</span> explanations (58%) defended a wrong first answer.
+      h: "B wrote before feedback",
+      body: (
+        <>
+          <Waffle at={0.6} />
+          <p className="mt-2 text-[17px]">
+            <b className="text-red-2">46 of 80</b> explanations (58%) defended a wrong first answer; those covered fewer expert points (46% vs 54%).
           </p>
-        </div>
+        </>
       ),
       next: "Explain after feedback",
     },
     {
-      head: "Applied items had no room",
-      viz: (on: boolean) => (
-        <div className="grid gap-2.5 text-[19px]">
-          <div className="grid grid-cols-[150px_1fr_56px] items-center gap-3">
-            <span>Applied, before</span>
-            <GrowBar value={80} color="var(--ink)" run={on} height={18} />
-            <span className="font-bold">80%</span>
+      h: "Explanations were short",
+      body: (
+        <div className="grid gap-2 text-[17px]">
+          <p className="rounded-xl bg-cream-2 px-3 py-2 text-[16px]">About 55 characters, one short sentence, was typical.</p>
+          <p>
+            Learners ticked about half (<b>49%</b>) of the expert&rsquo;s points, and ticking more did not predict gain (p = .43).
+          </p>
+        </div>
+      ),
+      next: "Ask for both the idea and the why",
+    },
+    {
+      h: "KLI: the gains were facts",
+      body: (
+        <div className="grid gap-2 text-[17px]">
+          <div className="grid grid-cols-[130px_1fr_50px] items-center gap-2">
+            <span>Facts, pre</span>
+            <GrowBar value={51} color="color-mix(in srgb, var(--ink) 40%, transparent)" run={r16} height={16} />
+            <b>51%</b>
           </div>
-          <div className="grid grid-cols-[150px_1fr_56px] items-center gap-3">
-            <span>Factual, before</span>
-            <GrowBar value={51} color="color-mix(in srgb, var(--ink) 40%, transparent)" run={on} delay={0.1} height={18} />
-            <span className="font-bold">51%</span>
+          <div className="grid grid-cols-[130px_1fr_50px] items-center gap-2">
+            <span>Applied, pre</span>
+            <GrowBar value={80} color="var(--ink)" run={r16} delay={0.1} height={16} />
+            <b>80%</b>
           </div>
-          <p className="text-muted">Gains came from facts. The skill B targets was already near the ceiling.</p>
+          <p>Self-explanation helps with principles; our gains came from facts, and applied items had little room.</p>
         </div>
       ),
       next: "Harder transfer items",
     },
     {
-      head: "16 per group only sees big effects",
-      viz: (on: boolean) => (
-        <div className="grid gap-2 text-[19px]">
+      h: "16 per group sees only big effects",
+      body: (
+        <div className="grid gap-2 text-[17px]">
           <p>
-            Could detect <span className="font-bold">d ≈ 1.0</span>. Typical self-explanation effect: <span className="font-bold">d ≈ 0.5</span>, which needs about 64 per group.
+            We could detect about <b>d = 1.0</b>. Typical self-explanation effects are near <b>d = 0.5</b>, which needs about 64 per group.
           </p>
           <div className="flex items-center gap-3">
-            <GrowBar value={16} max={64} color="var(--red)" run={on} height={12} />
+            <GrowBar value={16} max={64} color="var(--red)" run={r22} height={14} />
             <span className="whitespace-nowrap text-muted">16 of 64</span>
           </div>
         </div>
       ),
-      next: "Recruit about 64 per group",
-    },
-    {
-      head: "B happened to get more undergrads",
-      viz: (on: boolean) => (
-        <div className="grid gap-2 text-[19px]">
-          <div className="flex items-center gap-3">
-            <span className="w-8 font-bold">A</span>
-            <Dots n={7} filled={7} color={A_COLOR} run={on} />
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="w-8 font-bold text-red-2">B</span>
-            <Dots n={11} filled={11} color={B_COLOR} run={on} />
-          </div>
-          <p className="text-muted">undergraduates among 16 finishers</p>
-        </div>
-      ),
-      next: "Balance groups by education",
+      next: "More learners per group",
     },
   ];
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Kicker>Prepare to be wrong</Kicker>
-      <Title className="mt-3">Why A ≈ B, and what we&rsquo;d change</Title>
-      <div className="mt-8 grid grid-cols-2 gap-5">
+      <Head k="Prepare to be wrong" title="Why A ≈ B, and what we'd change" />
+      <div className="mt-7 grid grid-cols-2 gap-5">
         {R.map((r, i) => (
-          <Reveal key={i} on={step >= i} className="flex flex-col rounded-[28px] bg-tray px-7 py-5 ring-1 ring-line">
-            <div className="flex items-start gap-4">
-              <span className="font-giant text-[56px] text-red">{i + 1}</span>
-              <p className="mt-1.5 text-[26px] font-semibold leading-tight">{r.head}</p>
+          <At key={r.h} at={0.3 + i * 0.5} className="flex h-[300px] flex-col rounded-[26px] bg-tray px-7 py-5 ring-1 ring-line">
+            <div className="flex items-baseline gap-3">
+              <span className="font-giant text-[50px] text-red">{i + 1}</span>
+              <p className="text-[25px] font-bold leading-tight">{r.h}</p>
             </div>
-            <div className="mt-3 flex-1">{r.viz(step >= i)}</div>
-            <p className="mt-3 flex items-center gap-2 text-[20px] font-semibold text-ok">
+            <div className="mt-2 flex-1">{r.body}</div>
+            <p className="flex items-center gap-2 text-[18px] font-semibold text-ok">
               <span className="grid h-6 w-6 place-items-center rounded-full bg-ok text-[13px] text-white">→</span>
               Next time: {r.next}
             </p>
-          </Reveal>
+          </At>
         ))}
       </div>
     </div>
   );
 }
 
-/* ───────────────────────── 13 · Thanks ───────────────────────── */
+/* ───────────── 15 · Thank you ───────────── */
 
-function S13Thanks({ thumb }: SlideProps) {
+function S15() {
+  const still = useStill();
   const [svg, setSvg] = useState("");
-  const [react, setReact] = useState<BoReact>(null);
+  const t = useSeconds({ loop: 6, stillAt: 3 });
   useEffect(() => {
     QRCode.toString(MODULE_URL, { type: "svg", margin: 0, color: { dark: "#24160f", light: "#00000000" }, errorCorrectionLevel: "M" }).then(setSvg);
-    if (thumb) return;
-    const t = setTimeout(() => setReact("wave"), 500);
-    const u = setTimeout(() => setReact(null), 2400);
-    return () => (clearTimeout(t), clearTimeout(u));
-  }, [thumb]);
+  }, []);
   return (
     <div className="relative h-full w-full overflow-hidden" style={{ background: IDEA[4].bg, color: IDEA[4].fg }}>
       <div className="grain absolute inset-0 opacity-40" />
       <div className="absolute left-[96px] top-[150px]">
-        <h2 className="font-giant text-[180px]">Thank you</h2>
-        <p className="mt-10 max-w-[700px] font-serif text-[36px] leading-snug text-[#f4e7d3]/85">Try the module on your phone. We&rsquo;re happy to take questions.</p>
-        <p className="mt-12 text-[24px] text-[#f4e7d3]/60">Ruilin Wu and Lexuan Pan</p>
+        <h2 className="font-giant text-[190px]">Thank you</h2>
+        <p className="mt-8 max-w-[680px] text-[34px] leading-snug text-[#f4e7d3]/85">Scan to try the module. We&rsquo;re happy to take questions.</p>
+        <p className="mt-12 text-[24px] text-[#f4e7d3]/60">Lexuan Pan and Ruilin Wu</p>
       </div>
-      <motion.div className="absolute right-[90px] top-[170px] w-[380px] rounded-[36px] bg-porcelain p-8 text-ink" initial={{ opacity: 0, rotate: 4, y: 30 }} animate={{ opacity: 1, rotate: -2, y: 0 }} whileHover={{ rotate: 0, scale: 1.03 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
+      <motion.div className="absolute right-[90px] top-[170px] w-[380px] rounded-[36px] bg-porcelain p-8 text-ink" initial={{ opacity: 0, rotate: 4, y: 30 }} animate={{ opacity: 1, rotate: -2, y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
         <div className="aspect-square w-full" dangerouslySetInnerHTML={{ __html: svg }} />
         <p className="mt-5 whitespace-nowrap text-center text-[16.5px] font-semibold">nutrition-module-abtest-v2.vercel.app</p>
       </motion.div>
-      <div className="absolute bottom-[60px] right-[520px] h-[230px] w-[230px]" data-demo onMouseEnter={() => setReact("hop")} onMouseLeave={() => setReact(null)}>
-        <Bowl mood="wow" react={react} />
+      <div className="absolute bottom-[70px] right-[520px] h-[230px] w-[230px]">
+        <Bowl mood="happy" react={!still && t > 0.4 && t < 2.2 ? "wave" : null} />
       </div>
     </div>
   );
 }
 
-export const SLIDE_VIEWS: ((p: SlideProps) => React.ReactNode)[] = [S1Title, S2Problem, S3Cta, S4Backward, S5Iteration, S6Ux, S7Slow, S8Ab, S9Why, S10Method, S11Results, S12WhyNull, S13Thanks];
+export const SLIDE_VIEWS: ((p: SlideProps) => React.ReactNode)[] = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15];
 
 export function SlideView({ index, ...p }: SlideProps & { index: number }) {
   const V = SLIDE_VIEWS[index];
   return <V {...p} />;
 }
-
-export { AnimatePresence };

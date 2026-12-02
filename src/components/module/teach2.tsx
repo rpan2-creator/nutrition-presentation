@@ -307,14 +307,14 @@ export function FatSort({ onDone }: { onDone?: () => void }) {
 
 /* ═══════════════════ 5.1 A day in Jamie's life (simulator) ═══════════════════ */
 
-type Size = "S" | "M" | "L";
-type MealPt = { id: string; t: number; size: Size };
+export type Size = "S" | "M" | "L";
+export type MealPt = { id: string; t: number; size: Size };
 const START = 7;
 const END = 24;
 const SPAN = END - START;
 const AMP: Record<Size, number> = { S: 0.5, M: 0.75, L: 0.95 };
 const DUR: Record<Size, number> = { S: 3.5, M: 4.5, L: 5.5 };
-const LOW = 0.3;
+export const LOW = 0.3;
 const BLOCKS = [
   { from: 9, to: 12, label: "Class", kind: "class" },
   { from: 13, to: 16, label: "Class", kind: "class" },
@@ -334,7 +334,7 @@ function bump(dt: number, s: Size) {
   if (dt < d) return a * (1 - (dt - plateau) / (d - plateau));
   return 0;
 }
-function energyAt(t: number, meals: MealPt[]) {
+export function energyAt(t: number, meals: MealPt[]) {
   let e = 0.15;
   for (const m of meals) e += bump(t - m.t, m.size);
   return Math.min(1, e);
@@ -348,7 +348,7 @@ const fmt = (t: number) => {
 
 type Warn = { id: string; text: string; at: number };
 
-function warnings(meals: MealPt[]): Warn[] {
+export function warnings(meals: MealPt[]): Warn[] {
   const w: Warn[] = [];
   const sorted = [...meals].sort((a, b) => a.t - b.t);
   const low = (from: number, to: number) => {
