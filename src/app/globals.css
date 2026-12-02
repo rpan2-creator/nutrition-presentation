@@ -274,3 +274,13 @@ input:focus-visible + .mark { outline: 3px solid var(--red); outline-offset: 2px
     animation: none;
   }
 }
+
+/* deck cards: soft paper, no hard outline */
+.card {
+  background: #fffaf1;
+  box-shadow: 0 0 0 1px rgba(36, 22, 15, 0.06), 0 18px 36px -26px rgba(60, 20, 10, 0.5);
+}
+.card-quiet {
+  background: rgba(255, 250, 241, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(36, 22, 15, 0.07);
+}

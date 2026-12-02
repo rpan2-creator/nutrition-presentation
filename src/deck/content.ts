@@ -1,8 +1,9 @@
 /*
-  The deck, slide by slide, following the "SD6 Final Presentation — Updated
-  Outline" (Dec 2): 15 slides, 6:30. Lexuan presents the design (1–8),
-  Ruilin presents the A/B test and the data (9–15). Numbers are the
-  32-finisher cut.
+  The deck, slide by slide, following the Presentation Revision Plan (Dec 2):
+  15 slides in rubric order, 6:30. Lexuan presents the design (1–8), Ruilin
+  the A/B test and data (9–15). Words: "lesson" for a unit of the module,
+  "learning goal" for what it teaches, "KC" for the knowledge it needs.
+  Numbers are the 32-finisher cut (37 consented and started).
 */
 
 export type Who = "L" | "R" | "R+L";
@@ -11,12 +12,13 @@ export interface SlideMeta {
   title: string;
   seconds: number;
   who: Who;
-  /** click-reveals on the slide (1 = everything plays on its own) */
   steps: number;
   rubric?: string;
   script: string;
   /** what plays on screen, for the presenter */
   screen?: string[];
+  /** facts to keep for Q&A, not on the slide */
+  notes?: string[];
 }
 
 export const SPEAKERS: Record<Who, string> = { L: "Lexuan", R: "Ruilin", "R+L": "Lexuan + Ruilin" };
@@ -29,27 +31,27 @@ export const SLIDES: SlideMeta[] = [
     who: "L",
     steps: 1,
     script: "Hi, we're Lexuan and Ruilin. This is “What's in your bowl?”, a 30-minute nutrition module for college students, and an A/B test of self-explanation.",
-    screen: ["The home page's lunch ballet plays by itself: ingredients spin with their roles, then land on the plate."],
+    screen: ["The module's home-page opening plays by itself: ingredients spin with their roles, then land on the plate."],
   },
   {
     id: "problem",
-    title: "The problem and our target learners",
-    seconds: 25,
+    title: "The problem, target learners, domain",
+    seconds: 30,
     who: "L",
     steps: 1,
     rubric: "Part 1",
     script:
-      "College is the first time most students decide what, when and how much to eat. They know facts like “protein builds muscle” but struggle to use them at a real meal. Prior work agrees: a cooking show raised college students' knowledge but barely changed behavior, while interactive modules with a decision framework improved reasoning. So we designed for college students with no formal nutrition training, and taught decisions, not just facts.",
+      "Knowing nutrition facts is not enough. A cooking show for college students raised their knowledge but barely changed what they ate, while modules that practiced decisions improved reasoning. So we designed for college students with no formal nutrition training, who now choose their own food, and built a 30-minute unit that practices real choices, based on the Dietary Guidelines and the Harvard Healthy Eating Plate.",
   },
   {
     id: "goals",
-    title: "Five learning goals",
+    title: "Five learning goals and their KCs",
     seconds: 25,
     who: "L",
     steps: 1,
     rubric: "Part 1",
     script:
-      "We wrote one measurable goal per big idea, and each is tested by two matched pre and post items. The goals move from naming what is in food to planning a real day, which matches the health-education standards on using information and making decisions.",
+      "We wrote one measurable learning goal per lesson. Each goal names the knowledge components it needs, from facts like energy per gram to principles like what makes a meal last, and each is tested by two matched pre and post items. The goals move from naming what is in food to planning a real day, which matches the health-education standards on using information and making decisions.",
   },
   {
     id: "cta",
@@ -65,12 +67,13 @@ export const SLIDES: SlideMeta[] = [
   {
     id: "because",
     title: "Because our CTA showed …, we designed …",
-    seconds: 25,
+    seconds: 20,
     who: "L",
     steps: 1,
     rubric: "Part 1",
     script:
-      "Each finding became a design move. The novice didn't know what food energy is, so big idea 1 teaches energy per gram and reading a label. She changed foods but never amounts, so big idea 4 teaches hand portions: adjust amounts, don't delete roles. And she couldn't justify her choices, so justifying became the one thing version B practices.",
+      "Each finding became a design move and a knowledge component. The novice didn't know what food energy is, so lesson 1 teaches energy per gram with a worked example. She changed foods but never amounts, so lesson 4 teaches hand portions. She couldn't justify her choices, so explaining a choice became a KC, test item 9, and the one thing version B practices.",
+    notes: ["Two CTA KCs were dropped after the first dietitian: turning a goal into criteria, and current vs target. They belonged to prescribing a whole-day plan, which she advised against."],
   },
   {
     id: "backward",
@@ -80,8 +83,8 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 1",
     script:
-      "For each big idea we wrote the goal, then the two test items that show it, then the practice, and only then the lessons. “Plan when to eat around your day” is tested by items 6 and 10, practiced in Jamie's day, and taught on the timing slides. Every idea is tested twice.",
-    screen: ["Each column lights up in turn: goal → test items → Try-it → lessons."],
+      "For each learning goal we named its knowledge components, then wrote the two test items, then the practice, and only then the lessons. Goal 5, plan when to eat around your day, is tested by items 6 and 10, practiced in Jamie's day, and taught in lesson 5. Every learning goal is tested twice.",
+    screen: ["Each goal's column lights up in turn: goal → KCs → test items → Try-it → lesson."],
   },
   {
     id: "iteration",
@@ -92,79 +95,81 @@ export const SLIDES: SlideMeta[] = [
     rubric: "Part 1",
     script:
       "The Google Form pilot rewrote our test. A dietitian told us not to prescribe meal plans, so we taught principles. Two learner tests made us teach before practice and lock each step. A second dietitian replaced energy equations with meal timing, which is the coherence principle, and our pilot removed hints that gave answers away.",
-    screen: ["A marker travels through the five rounds; each card shows what we heard and what changed. The module outline below grows from 4 parts to 5 big ideas."],
   },
   {
     id: "principles",
-    title: "Why the module looks this way",
+    title: "The module's design and principles",
     seconds: 35,
     who: "L",
     steps: 1,
     rubric: "Parts 1–2",
     script:
-      "Each screen applies a course principle. Big idea 1 teaches the key terms first, which is pretraining, and every lesson is short, learner-paced slides, which is segmenting. Foods are pictures you open, with calories printed right under each one: multimedia and contiguity. Practice is hands-on with two tries and an explanation. Watch: lunch goes in, and Jamie's energy line changes right away. Bo speaks to you and points, which is personalization and embodiment.",
+      "Each screen applies a course principle. Lesson 1 teaches the key terms used later, which is pretraining. Every lesson is short, learner-paced slides with practice after instruction, which is segmenting. Foods are pictures you open, with calories printed right under each one: multimedia and contiguity. Practice is hands-on with two tries and an explanation. Watch: lunch goes in, and Jamie's energy line changes right away. Bo speaks to you and points, which is personalization and embodiment.",
     screen: ["Jamie's day plays by itself: meals are dragged in, warnings clear, Jamie's face changes.", "Six principle tiles loop, each with the log data behind it."],
+    notes: ["Redundancy risk: Bo's voice repeats his caption. It is off by default and narrates short tips, not lesson text."],
   },
   {
-    id: "ab",
-    title: "Treatment vs control",
-    seconds: 45,
-    who: "R",
-    steps: 1,
-    rubric: "Part 2",
-    script:
-      "Thanks, Lexuan. Now the A/B test. Everything is identical except one step at the five Try-it tasks. In A, the control, the learner answers, gets a hint after a first miss, then the answer and why. In B, before feedback, the learner writes one sentence: “Which idea does your choice use, and why does it help here?” After feedback, they tick which of the expert's key points their sentence made. That is self-explanation compared with an expert, after Chi.",
-    screen: ["A and B play the same breakfast task side by side. A gets feedback right away; B writes a sentence first, then ticks the key points."],
-  },
-  {
-    id: "aligned",
-    title: "Why this principle, aligned",
+    id: "why",
+    title: "Why self-explanation",
     seconds: 25,
     who: "R",
     steps: 1,
     rubric: "Part 2",
     script:
-      "Both versions share the same goals, lessons and tasks, so B adds only justification. That was the CTA gap: the novice could choose but not say why. Self-explanation, from Chi's work, targets that kind of sense-making, and item 9 asks for the same reasoning. Goal, gap, treatment and measure line up.",
+      "Thanks, Lexuan. Now the A/B test, and first why this principle. The CTA gap was justification: the novice could choose but not say why. Self-explanation, from Chi's work, targets exactly that kind of sense-making, and item 9 asks for the same reasoning. By KLI, facts improve with practice and feedback, which both versions get; principles need sense-making, which self-explanation supports. So we predicted B would gain more on applied items and item 9.",
   },
   {
-    id: "method",
-    title: "Who took part, and how we ran it",
+    id: "ab",
+    title: "Treatment vs control",
+    seconds: 40,
+    who: "R",
+    steps: 1,
+    rubric: "Part 2",
+    script:
+      "Everything is identical except one step at the five Try-it tasks. In A, the control, the learner answers, gets a hint after a first miss, then the answer and why. In B, before feedback, the learner writes one sentence: “Which idea does your choice use, and why does it help here?” After feedback, they tick which of the expert's key points their sentence made. That is self-explanation compared with an expert, after Chi.",
+    screen: ["A and B play the same breakfast task side by side. A gets feedback at once; B writes a sentence first, then ticks the key points."],
+  },
+  {
+    id: "experiment",
+    title: "The experiment",
     seconds: 30,
     who: "R",
     steps: 1,
     rubric: "Part 3",
     script:
-      "Our participants match our target learners closely: 28 of 32 had no formal nutrition training, and most learned from social media or fitness. They skew a little older, with 13 graduate students. 38 started and 32 finished, 16 per version; each new learner went to the version with fewer people. Everyone took a 10-item pre-check, the module, a matched post-check and a short survey, and the site logged every step.",
+      "Our participants match our target learners closely: 28 of 32 had no formal nutrition training, and most learned from social media or fitness. They skew a little older, with 13 graduate students. 37 consented and started and 32 finished, 16 per version; the five who left were all in B, four during the lessons. Each new learner went to the version with fewer people. Everyone took a 10-item pre-check, the module, a matched post-check and a short survey, and the site logged every step.",
+    notes: ["Item 9 (written) is scored by two raters separately; the scores here use the 9 auto-scored items."],
   },
   {
     id: "results",
-    title: "What we found",
+    title: "Results",
     seconds: 35,
     who: "R",
     steps: 1,
     rubric: "Part 3",
     script:
-      "The module works. Across 32 learners, scores rose from 71 to 82 percent, p under .001. Version A gained 10 points and version B 12, and that difference is not real, p = .82; comparing learners who started at the same score gives the same answer. Most of the gain was factual: which vitamins are stored went from 38 to 88 percent, and calories per gram from 50 to 84. Applied items started near 80 percent and barely moved. Both groups rated the module about 4.4 out of 5.",
+      "The module worked for both groups. Group A went from 72 to 83 percent, a significant gain, p = .011. Group B went from 69 to 81 percent, also significant, p = .030. But the two gains were not different, p = .82, and the groups started at the same level. So writing an explanation did not add learning beyond reading the expert's.",
+    notes: ["B's significance rests partly on one learner who went 4 → 9 over a 39-hour session; without them B = +9 pts, p = .054."],
   },
   {
-    id: "process",
-    title: "Where learners slowed down",
-    seconds: 20,
+    id: "gain",
+    title: "Where the gain came from",
+    seconds: 25,
     who: "R",
     steps: 1,
     rubric: "Part 3",
     script:
-      "The logs show how learning happened. Getting a practice task right on the first try predicted the post-check, even after the pre-check; time and clicks did not. The hardest tasks were the ones our CTA flagged: sorting foods with several roles, 3 percent right first time, and planning Jamie's whole day, 12 percent. And the second try fixed only a quarter of misses.",
+      "Where did the gain come from? Factual items rose from 51 to 80 percent; which vitamins are stored went from 38 to 88. Applied items started at 80 and barely moved. On applied items B gained 4 points and A none: the direction we predicted, but p = .53, too small to call. The logs show how learning happened: getting a practice task right the first time predicted the post-check, even after the pre-check, and the hardest tasks were the ones our CTA flagged.",
   },
   {
-    id: "whynull",
-    title: "Why A ≈ B, and what we'd change",
+    id: "wrong",
+    title: "Prepare to be wrong",
     seconds: 30,
     who: "R",
     steps: 1,
     rubric: "Part 3",
     script:
-      "Why no difference? First, B wrote before feedback, so 58 percent of explanations defended a wrong answer, and those covered fewer of the expert's points. Second, explanations were short, about one sentence. Third, by KLI, self-explanation helps with principles, but our gains came from facts, and applied items started near 80 percent. And 16 per group only detects very large effects. Next: explain after feedback, harder transfer items, and more learners.",
+      "Why no difference? First, B wrote before feedback, so 58 percent of explanations defended a wrong answer, and those covered fewer of the expert's points. Second, explanations were short, about one sentence. Third, by KLI, self-explanation helps with principles, but our gains came from facts, and applied items started near 80 percent. And 16 per group only detects very large effects. B also had more undergraduates by chance; adjusting for it does not change the result. Next: explain after feedback, harder transfer items, and more learners.",
   },
   {
     id: "thanks",

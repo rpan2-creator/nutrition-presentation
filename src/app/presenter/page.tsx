@@ -161,6 +161,16 @@ export default function Presenter() {
 
           <p className="mt-5 text-[26px] leading-[1.45] md:text-[23px]">{meta.script}</p>
 
+          {meta.notes && (
+            <div className="mt-6 rounded-2xl border border-[#e9b949]/40 p-4">
+              <p className="text-[14px] font-bold text-[#e9b949]">For Q&amp;A, not on the slide</p>
+              <ul className="mt-2 grid gap-1.5 text-[16px] leading-snug text-white/85">
+                {meta.notes.map((x, i) => (
+                  <li key={i}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {meta.screen && (
             <div className="mt-6 rounded-2xl bg-white/[0.06] p-4">
               <p className="text-[14px] font-bold text-[#e9b949]">Plays on screen by itself</p>
