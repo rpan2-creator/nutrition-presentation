@@ -143,7 +143,7 @@ export default function Presenter() {
         <section className="min-w-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className={`rounded-full px-3 py-1 text-[14px] font-bold ${meta.who === "L" ? "bg-[#e9b949] text-night" : meta.who === "R" ? "bg-red text-white" : "bg-white text-night"}`}>{SPEAKERS[meta.who]}</span>
+              <span className={`rounded-full px-3 py-1 text-[14px] font-bold bg-white/10 text-white/80`}>{SPEAKERS[meta.who]}</span>
               <span className="text-[14px] text-white/60 md:hidden">
                 {slide + 1} / {SLIDES.length}
               </span>
@@ -198,7 +198,7 @@ export default function Presenter() {
       <nav className="hidden flex-wrap gap-1.5 px-5 pb-5 md:flex" aria-label="All slides">
         {SLIDES.map((s, i) => (
           <button key={s.id} onClick={() => d.go({ slide: i, step: 0 })} className={`rounded-lg px-2.5 py-1.5 text-left text-[12.5px] leading-tight transition ${i === slide ? "bg-porcelain text-night" : "bg-white/[0.06] text-white/70 hover:bg-white/15"}`}>
-            <span className="font-bold">{i + 1}</span> {s.title} <span className="opacity-60">{s.seconds}s {s.who}</span>
+            <span className="font-bold">{i + 1}</span> {s.title} <span className="opacity-60">{s.seconds}s</span>
           </button>
         ))}
       </nav>
