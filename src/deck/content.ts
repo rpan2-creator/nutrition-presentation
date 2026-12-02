@@ -30,7 +30,7 @@ export const SLIDES: SlideMeta[] = [
     seconds: 10,
     who: "L",
     steps: 1,
-    script: "Hi, we're Lexuan and Ruilin. This is “What's in your bowl?”, a 30-minute nutrition module for college students, and an A/B test of self-explanation.",
+    script: "We're Lexuan and Ruilin. “What's in your bowl?” is a 30-minute nutrition module for college students, with an A/B test of self-explanation.",
     screen: ["The module's home-page opening plays by itself: ingredients spin with their roles, then land on the plate."],
   },
   {
@@ -41,7 +41,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 1",
     script:
-      "Knowing nutrition facts is not enough. A cooking show for college students raised their knowledge but barely changed what they ate, while modules that practiced decisions improved reasoning. So we designed for college students with no formal nutrition training, who now choose their own food, and built a 30-minute unit that practices real choices, based on the Dietary Guidelines and the Harvard Healthy Eating Plate.",
+      "Our problem is a knowing–doing gap: students hold nutrition facts but can't apply them to a real meal. A TV cooking show raised knowledge without changing behavior, while modules built on decision practice improved reasoning. Our target learners are college students with no formal nutrition training. The domain is everyday nutrition, taught as one 30-minute unit of five lessons grounded in the Dietary Guidelines.",
   },
   {
     id: "goals",
@@ -51,7 +51,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 1",
     script:
-      "We wrote one measurable learning goal per lesson. Each goal names the knowledge components it needs, from facts like energy per gram to principles like what makes a meal last, and each is tested by two matched pre and post items. The goals move from naming what is in food to planning a real day, which matches the health-education standards on using information and making decisions.",
+      "We wrote one measurable learning goal per lesson and decomposed each into knowledge components, typed by KLI as facts, concepts, principles or skills. Each goal is assessed by two matched pre/post items: three factual, six applied and one written explanation. The goals align with SHAPE America standards on using health information and decision-making.",
   },
   {
     id: "cta",
@@ -61,7 +61,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 1",
     script:
-      "Our CTA had three stages. We drafted a model of the reasoning, piloted the whole test in a Google Form with four people from novice to expert, and ran a novice-versus-expert think-aloud. The pilot cut repetitive items and made questions harder through application. The think-aloud showed both could name protein foods, so that was not the gap. The novice asked “What is food energy anyway?”, changed foods but never amounts, and called foods good without saying why. The expert went from the goal to amounts to the whole day, and justified each choice.",
+      "Our cognitive task analysis had three stages: a theoretical task model, a Google Form pilot with four testers from novice to expert, and a novice–expert think-aloud. Both could classify protein foods, so that KC was not the gap. The novice lacked a model of food energy, changed foods but never portions, and justified choices with “healthy” labels. The expert reasoned from the goal to quantities to the whole day, and justified every choice.",
     screen: ["Expert and novice walk the same six reasoning steps; the novice's misses pop up with her own words."],
   },
   {
@@ -72,7 +72,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 1",
     script:
-      "Each finding became a design move and a knowledge component. The novice didn't know what food energy is, so lesson 1 teaches energy per gram with a worked example. She changed foods but never amounts, so lesson 4 teaches hand portions. She couldn't justify her choices, so explaining a choice became a KC, test item 9, and the one thing version B practices.",
+      "Each CTA finding became a design decision and a knowledge component. The missing energy model became lesson 1's worked example. Portion errors became lesson 4's hand-portion practice. The missing justification became item 9, and the one step version B adds.",
     notes: ["Two CTA KCs were dropped after the first dietitian: turning a goal into criteria, and current vs target. They belonged to prescribing a whole-day plan, which she advised against."],
   },
   {
@@ -83,7 +83,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 1",
     script:
-      "For each learning goal we named its knowledge components, then wrote the two test items, then the practice, and only then the lessons. Goal 5, plan when to eat around your day, is tested by items 6 and 10, practiced in Jamie's day, and taught in lesson 5. Every learning goal is tested twice.",
+      "We used backward design: goal first, then knowledge components, then assessment items, then practice, and instruction last. For goal 5, items 6 and 10 are the evidence, Jamie's day is the practice, and lesson 5 is the instruction. Every goal is assessed twice.",
     screen: ["Each goal's column lights up in turn: goal → KCs → test items → Try-it → lesson."],
   },
   {
@@ -94,7 +94,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 1",
     script:
-      "The Google Form pilot rewrote our test. A dietitian told us not to prescribe meal plans, so we taught principles. Two learner tests made us teach before practice and lock each step. A second dietitian replaced energy equations with meal timing, which is the coherence principle, and our pilot removed hints that gave answers away.",
+      "Five rounds of iteration shaped the module. The pilot raised item difficulty through application. The first dietitian moved us from prescriptive meal plans to principles. Learner think-alouds made us sequence instruction before practice. The second dietitian led us to cut energy equations, applying coherence, and the study pilot made hints point to cues, not answers.",
   },
   {
     id: "principles",
@@ -104,7 +104,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Parts 1–2",
     script:
-      "Each screen applies a course principle. Lesson 1 teaches the key terms used later, which is pretraining. Every lesson is short, learner-paced slides with practice after instruction, which is segmenting. Foods are pictures you open, with calories printed right under each one: multimedia and contiguity. Practice is hands-on with two tries and an explanation. Watch: lunch goes in, and Jamie's energy line changes right away. Bo speaks to you and points, which is personalization and embodiment.",
+      "Each screen applies a multimedia principle. Lesson 1 pretrains the key terms. Lessons are segmented and learner-paced, with practice after instruction. Food images sit right next to their energy values: multimedia and contiguity. Practice gives two attempts with explanatory feedback; here, adding lunch updates Jamie's energy curve immediately. Bo adds personalization and embodiment. Under each tile, log data shows the feature was used as intended.",
     screen: ["Jamie's day plays by itself: meals are dragged in, warnings clear, Jamie's face changes.", "Six principle tiles loop, each with the log data behind it."],
     notes: ["Redundancy risk: Bo's voice repeats his caption. It is off by default and narrates short tips, not lesson text."],
   },
@@ -116,7 +116,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 2",
     script:
-      "Thanks, Lexuan. Now the A/B test, and first why this principle. The CTA gap was justification: the novice could choose but not say why. Self-explanation, from Chi's work, targets exactly that kind of sense-making, and item 9 asks for the same reasoning. By KLI, facts improve with practice and feedback, which both versions get; principles need sense-making, which self-explanation supports. So we predicted B would gain more on applied items and item 9.",
+      "Thanks, Lexuan. We tested self-explanation because it targets the CTA gap: justification. In KLI terms, facts are learned through practice and feedback, which both versions get, while principles need sense-making, which self-explanation supports. Item 9 measures that reasoning directly. Our hypothesis: B gains more, mainly on applied items and item 9.",
   },
   {
     id: "ab",
@@ -126,7 +126,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 2",
     script:
-      "Everything is identical except one step at the five Try-it tasks. In A, the control, the learner answers, gets a hint after a first miss, then the answer and why. In B, before feedback, the learner writes one sentence: “Which idea does your choice use, and why does it help here?” After feedback, they tick which of the expert's key points their sentence made. That is self-explanation compared with an expert, after Chi.",
+      "This is a between-subjects design with one manipulated variable. Both versions share lessons, tasks and feedback. In A, the control, learners answer, get feedback, then read the expert explanation. In B, learners first write a one-sentence self-explanation, then compare it with the expert's key points, following Chi. Everything else is held constant.",
     screen: ["A and B play the same breakfast task side by side. A gets feedback at once; B writes a sentence first, then ticks the key points."],
   },
   {
@@ -137,7 +137,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 3",
     script:
-      "Our participants match our target learners closely: 28 of 32 had no formal nutrition training, and most learned from social media or fitness. They skew a little older, with 13 graduate students. 37 consented and started and 32 finished, 16 per version; the five who left were all in B, four during the lessons. Each new learner went to the version with fewer people. Everyone took a 10-item pre-check, the module, a matched post-check and a short survey, and the site logged every step. Nobody skipped a test item; six sessions were rushed or interrupted, three per group, so we report all 32 and re-check without them.",
+      "Our sample matched the target population: 28 of 32 had no formal nutrition training, though it skewed older, with 13 graduate students. 37 consented and 32 completed, 16 per condition, with assignment balanced by arrival order. We measured matched pre/post scores, factual and applied subscores, process logs and a survey. Six rushed or interrupted sessions were flagged, and every analysis was run with and without them.",
     notes: ["Item 9 (written) is scored by two raters separately; the scores here use the 9 auto-scored items."],
   },
   {
@@ -148,7 +148,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 3",
     script:
-      "The module worked for both groups. Group A went from 72 to 83 percent, a significant gain, p = .011. Group B went from 69 to 81 percent, also significant, p = .030. On the right, both intervals clear zero, but the difference between them crosses zero, p = .82, and the groups started at the same level. This holds without the rushed sessions too. So writing an explanation did not add learning beyond reading the expert's, and the interval rules out a large benefit.",
+      "Both conditions improved significantly: A from 72 to 83 percent, p = .011, and B from 69 to 81, p = .030. But the confidence interval for the difference crosses zero, p = .82, and baselines were equivalent. The result is robust to excluding flagged sessions. So we found no added effect of self-explanation, and the interval rules out a large one.",
     notes: ["B's significance rests partly on one learner who went 4 → 9 over a 39-hour session; without them B = +9 pts, p = .054.", "Data check: 6 sessions flagged (module < 10 min, median test item < 6 s, or session > 4 h), 3 per group. Without them: all 73 → 84% (p < .001); A +14 (p = .002), B +9 (p = .065); B − A −5 pts (p = .35).", "Overall 70.5% → 81.6% (+11.1 pts, 95% CI 5.0 to 17.2). The analysis page rounds the start to 71%."],
   },
   {
@@ -160,7 +160,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 3",
     script:
-      "Where did the gain come from? Facts: both groups gained about 30 points; which vitamins are stored went from 38 to 88 percent. Applied items started near 80 and barely moved. On applied items B gained 4 points more than A, the direction we predicted, but the interval crosses zero and the edge disappears without the rushed sessions. So our data are consistent with a small benefit but do not show one. The logs show how learning happened: getting a practice task right the first time predicted the post-check, and the hardest tasks were the ones our CTA flagged.",
+      "The gains came from factual knowledge components, about 30 points in each group. Applied items started near ceiling, around 80 percent. B's 4-point applied advantage is in the predicted direction, but its interval crosses zero and it disappears after exclusions. The process data does support the practice principle: first-attempt accuracy predicted post-test scores beyond the pre-test.",
   },
   {
     id: "wrong",
@@ -170,7 +170,7 @@ export const SLIDES: SlideMeta[] = [
     steps: 1,
     rubric: "Part 3",
     script:
-      "What our data support is that the module improved learning; what they don't show is an added benefit from writing. Why not? First, B wrote before feedback, so 58 percent of explanations defended a wrong answer, and those covered fewer of the expert's points. Second, explanations were short, about one sentence. Third, by KLI, self-explanation helps with principles, but our gains came from facts, and applied items started near 80 percent. And 16 per group only detects very large effects. B also had more undergraduates by chance; adjusting for it does not change the result. Next: explain after feedback, harder transfer items, and more learners.",
+      "So our data support the module, not an added benefit of self-explanation. Four reasons. B explained before feedback, so 58 percent of explanations justified wrong answers. Explanations were brief, about one sentence. Gains were factual, where KLI predicts self-explanation helps least, and applied items hit a ceiling. And with 16 per group, we only had power for large effects. Next time: explain after feedback, harder transfer items, and a larger sample.",
   },
   {
     id: "thanks",
@@ -178,7 +178,7 @@ export const SLIDES: SlideMeta[] = [
     seconds: 10,
     who: "R+L",
     steps: 1,
-    script: "Thank you. You can try the module at this link. We're happy to take questions.",
+    script: "Thank you. Scan the code to try the module. We're happy to take questions.",
   },
 ];
 
