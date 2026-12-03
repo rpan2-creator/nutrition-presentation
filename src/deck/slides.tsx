@@ -816,7 +816,7 @@ function S15() {
       </div>
       <motion.div className="absolute right-[90px] top-[170px] w-[380px] rounded-[36px] bg-porcelain p-8 text-ink" initial={still ? false : { opacity: 0, rotate: 4, y: 30 }} animate={{ opacity: 1, rotate: -2, y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
         <div className="aspect-square w-full" dangerouslySetInnerHTML={{ __html: svg }} />
-        <p className="mt-5 whitespace-nowrap text-center text-[16.5px] font-semibold">nutrition-module-abtest-v2.vercel.app</p>
+        <p className="mt-5 whitespace-nowrap text-center text-[16.5px] font-semibold">nutrition-v2-preview.vercel.app</p>
       </motion.div>
       <div className="absolute bottom-[70px] right-[520px] h-[230px] w-[230px]">
         <Bowl mood="happy" react={!still && wave ? "wave" : null} />

@@ -249,4 +249,4 @@ export const TOTAL_SECONDS = SLIDES.reduce((a, s) => a + s.seconds, 0);
 /** index of the first backup slide */
 export const FIRST_BACKUP = SLIDES.findIndex((s) => s.backup);
 /** Preview link: events are flagged as preview, so scans during the talk stay out of the study data. */
-export const MODULE_URL = "https://nutrition-module-abtest-v2.vercel.app/?preview=1";
+export const MODULE_URL = "https://nutrition-v2-preview.vercel.app/?preview=1";
