@@ -410,7 +410,9 @@ function S8() {
 /* ───────────── 9 · Why self-explanation ───────────── */
 
 function S9() {
-  const lit = Math.min(4, useCount(900, 0.3));
+  const still = useStill();
+  const n = useCount(1400, 3.4);
+  const lit = still ? 0 : n === 0 ? 0 : ((n - 1) % 4) + 1;
   const cards = [
     { k: "Goal 2", b: "Given a situation that needs steady energy, choose the meal that lasts longer and justify it in one sentence.", tone: { background: IDEA[1].bg, color: IDEA[1].fg } },
     { k: "CTA gap", b: "“I put like proteins into it… those are good, right?” She could choose, not say why.", tone: { background: "#fffaf1", boxShadow: "0 0 0 1px rgba(36,22,15,.06), 0 18px 36px -26px rgba(60,20,10,.5)" } },
@@ -420,14 +422,21 @@ function S9() {
   return (
     <div className={`relative h-full w-full ${pad}`}>
       <Head k="The A/B test: why this principle" title="Goal, gap, treatment and measure line up" />
-      <div className="relative mt-10 grid grid-cols-4 gap-8">
-        <div className="absolute left-[10%] right-[10%] top-1/2 h-[4px] -translate-y-1/2 rounded bg-ink/10" />
-        <motion.div className="absolute left-[10%] top-1/2 h-[4px] -translate-y-1/2 rounded bg-red" initial={false} animate={{ width: `${(Math.max(0, lit - 1) / 3) * 80}%` }} transition={{ duration: 0.8, ease: EASE }} />
+      <div className="mt-10 grid grid-cols-[1fr_44px_1fr_44px_1fr_44px_1fr] items-stretch">
         {cards.map((c, i) => (
-          <motion.div key={c.k} className="relative z-10 flex h-[270px] flex-col rounded-[26px] p-6" style={c.tone} initial={false} animate={{ opacity: i < lit ? 1 : 0.15, y: i < lit ? 0 : 16 }} transition={{ ease: EASE, duration: 0.5 }}>
-            <p className="text-[18px] font-semibold opacity-75">{c.k}</p>
-            <p className="mt-3 text-[22px] font-semibold leading-snug">{c.b}</p>
-          </motion.div>
+          <div key={c.k} className="contents">
+            <motion.div className="flex h-[270px] flex-col rounded-[26px] p-6" style={c.tone} initial={still ? false : { opacity: 0, y: 26, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: lit === i + 1 && !still ? 1.03 : 1 }} transition={{ opacity: { delay: 0.3 + i * 0.7, duration: 0.5 }, y: { delay: 0.3 + i * 0.7, type: "spring", stiffness: 180, damping: 20 }, scale: { type: "spring", stiffness: 240, damping: 20 } }}>
+              <p className="text-[18px] font-semibold opacity-75">{c.k}</p>
+              <p className="mt-3 text-[22px] font-semibold leading-snug">{c.b}</p>
+            </motion.div>
+            {i < 3 && (
+              <div className="grid place-items-center">
+                <motion.span className="grid h-9 w-9 place-items-center rounded-full bg-tray text-[18px] font-bold text-red shadow-[0_6px_16px_-8px_rgba(60,20,10,.5)]" initial={still ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.75 + i * 0.7, type: "spring", stiffness: 320, damping: 16 }}>
+                  →
+                </motion.span>
+              </div>
+            )}
+          </div>
         ))}
       </div>
       <At at={4} className="mt-8 grid grid-cols-[1fr_1fr_1.1fr] gap-5">
@@ -1108,54 +1117,116 @@ function SModule() {
 
 /* ───────────── 12 · Study flow ───────────── */
 
-const STEPS_FLOW = [
-  { t: "Consent", s: "and two background questions", art: "/art/jamie-focused.webp" },
-  { t: "Pre-check", s: "10 items", art: "" },
-  { t: "Module", s: "version A or B", art: "" },
-  { t: "Post-check", s: "10 matched items", art: "" },
-  { t: "Survey", s: "6 ratings and a comment", art: "" },
-];
+
+function Boxes({ n, on, color, delay = 0 }: { n: number; on: boolean; color: string; delay?: number }) {
+  return (
+    <div className="flex gap-[5px]">
+      {Array.from({ length: n }).map((_, i) => (
+        <motion.span key={i} className="h-[14px] w-[14px] rounded-[4px]" initial={false} animate={{ backgroundColor: on ? color : "rgba(36,22,15,0.12)", scale: on ? 1 : 0.85 }} transition={{ delay: on ? delay + i * 0.06 : 0, type: "spring", stiffness: 400, damping: 20 }} />
+      ))}
+    </div>
+  );
+}
 
 function SFlow() {
-  const n = useCount(1100, 0.6);
+  const n = useCount(1500, 0.8);
   const still = n === 9999;
-  const at = still ? 4 : Math.min(4, Math.max(0, n - 1));
+  const at = still ? 5 : n === 0 ? -1 : (n - 1) % 7; // 0..4 steps, 5..6 hold
+  const done = (i: number) => still || at >= i;
+  const cur = (i: number) => !still && at === i;
+  const pos = [10, 28, 50, 72, 90];
+  const lift = (i: number) => ({ y: cur(i) ? -8 : 0, boxShadow: cur(i) ? "0 0 0 3px #c8402a, 0 26px 40px -26px rgba(60,20,10,.6)" : "0 0 0 1px rgba(36,22,15,.06), 0 18px 36px -28px rgba(60,20,10,.45)" });
+  const card = "relative flex flex-col rounded-[24px] bg-[#fffaf1] px-5 py-5";
   return (
     <div className={`relative h-full w-full ${pad}`}>
       <Head k="Study flow" title="Every learner followed the same path, online, in about 45 minutes" size={50} />
-      <div className="relative mt-14">
-        <div className="absolute left-[8%] right-[8%] top-[64px] h-[6px] rounded-full bg-ink/10" />
-        <motion.div className="absolute left-[8%] top-[64px] h-[6px] rounded-full bg-red" initial={false} animate={{ width: `${(at / 4) * 84}%` }} transition={{ duration: 0.9, ease: EASE }} />
-        <div className="relative grid grid-cols-5 gap-4">
-          {STEPS_FLOW.map((s, i) => {
-            const on = at >= i;
-            return (
-              <div key={s.t} className="flex flex-col items-center text-center">
-                <motion.div className="grid h-[134px] w-[134px] place-items-center rounded-full text-[44px] font-bold" animate={{ backgroundColor: i === 2 ? (on ? "#24160f" : "#ebdfc8") : on ? "#c8402a" : "#ebdfc8", color: on ? "#ffffff" : "#76645a", scale: !still && at === i ? 1.08 : 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
-                  {i + 1}
-                </motion.div>
-                <p className="mt-5 text-[30px] font-bold">{s.t}</p>
-                <p className="text-[19px] text-muted">{s.s}</p>
-                {i === 2 && (
-                  <motion.div className="mt-4 flex gap-2" initial={false} animate={{ opacity: on ? 1 : 0.2, y: on ? 0 : 8 }}>
-                    <span className="rounded-full px-3 py-1 text-[16px] font-bold text-white" style={{ background: A_C }}>
-                      A · read
-                    </span>
-                    <span className="rounded-full px-3 py-1 text-[16px] font-bold text-white" style={{ background: B_C }}>
-                      B · write
-                    </span>
-                  </motion.div>
-                )}
+      <div className="mt-12 grid h-[300px] grid-cols-[1fr_1fr_1.9fr_1fr_1fr] items-stretch gap-4">
+        <motion.div className={card} animate={lift(0)}>
+          <p className="text-[15px] font-semibold text-muted">Step 1</p>
+          <p className="text-[27px] font-bold">Consent</p>
+          <p className="text-[16px] text-muted">and two background questions</p>
+          <div className="mt-auto grid gap-2 pt-4">
+            {["I agree to take part", "Nutrition background", "Education"].map((l, j) => (
+              <span key={l} className="flex items-center gap-2 text-[14px]">
+                <motion.span className="grid h-5 w-5 place-items-center rounded-md text-[12px] font-bold text-white" initial={false} animate={{ backgroundColor: done(0) ? "#4f7a2b" : "rgba(36,22,15,0.14)" }} transition={{ delay: done(0) ? j * 0.2 : 0 }}>
+                  ✓
+                </motion.span>
+                {l}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+        <motion.div className={card} animate={lift(1)}>
+          <p className="text-[15px] font-semibold text-muted">Step 2</p>
+          <p className="text-[27px] font-bold">Pre-check</p>
+          <p className="text-[16px] text-muted">10 items</p>
+          <div className="mt-auto pt-4">
+            <Boxes n={10} on={done(1)} color="#24160f" />
+          </div>
+        </motion.div>
+        <motion.div className={`${card} bg-night text-porcelain`} style={{ background: "#24160f" }} animate={lift(2)}>
+          <p className="text-[15px] font-semibold text-porcelain/60">Step 3 · about 30 minutes</p>
+          <p className="text-[27px] font-bold">Module, version A or B</p>
+          <div className="mt-6 grid gap-4">
+            {(
+              [
+                ["A · read", A_C, ["answer", "feedback", "key points"]],
+                ["B · write", B_C, ["answer", "write why", "feedback", "tick points"]],
+              ] as [string, string, string[]][]
+            ).map(([l, c, st], r) => (
+              <div key={l} className="flex items-center gap-2">
+                <span className="w-[92px] shrink-0 rounded-full px-2.5 py-1.5 text-center text-[15px] font-bold text-white" style={{ background: c }}>
+                  {l}
+                </span>
+                {st.map((x, j) => (
+                  <motion.span key={x} className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[14.5px] font-semibold" initial={false} animate={{ backgroundColor: done(2) ? (x === "write why" || x === "tick points" ? c : "rgba(255,255,255,0.14)") : "rgba(255,255,255,0.06)", opacity: done(2) ? 1 : 0.5 }} transition={{ delay: done(2) ? 0.15 + j * 0.18 + r * 0.1 : 0 }}>
+                    {x}
+                  </motion.span>
+                ))}
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+          <p className="mt-auto pt-3 text-[13.5px] text-porcelain/60">Same lessons and feedback; B adds the writing step at 5 of the 10 Try-it tasks.</p>
+        </motion.div>
+        <motion.div className={card} animate={lift(3)}>
+          <p className="text-[15px] font-semibold text-muted">Step 4</p>
+          <p className="text-[27px] font-bold">Post-check</p>
+          <p className="text-[16px] text-muted">10 matched items</p>
+          <div className="mt-auto pt-4">
+            <Boxes n={10} on={done(3)} color="#c8402a" />
+          </div>
+        </motion.div>
+        <motion.div className={card} animate={lift(4)}>
+          <p className="text-[15px] font-semibold text-muted">Step 5</p>
+          <p className="text-[27px] font-bold">Survey</p>
+          <p className="text-[16px] text-muted">6 ratings and a comment</p>
+          <div className="mt-auto flex gap-1 pt-4 text-[20px]">
+            {Array.from({ length: 5 }).map((_, j) => (
+              <motion.span key={j} initial={false} animate={{ color: done(4) && j < 4 ? "#e9b949" : "rgba(36,22,15,0.18)", scale: done(4) && j < 4 ? [1, 1.3, 1] : 1 }} transition={{ delay: done(4) ? j * 0.12 : 0, duration: 0.4 }}>
+                ★
+              </motion.span>
+            ))}
+          </div>
+        </motion.div>
       </div>
-      <At at={5.4} className="card absolute bottom-[96px] left-[80px] right-[80px] rounded-[22px] px-7 py-5">
-        <p className="text-[16px] font-semibold text-muted">Measures</p>
-        <p className="mt-1 text-[22px] leading-snug">
-          Pre → post gain on the 9 auto-scored items · factual and applied subscores · every click and minute in the logs · a 6-item survey
-        </p>
+      <div className="relative mx-[2%] mt-10 h-[10px] rounded-full bg-ink/10">
+        <motion.div className="absolute inset-y-0 left-0 rounded-full bg-red" initial={false} animate={{ width: `${at < 0 ? 0 : pos[Math.min(4, at)]}%` }} transition={{ duration: 0.9, ease: EASE }} />
+        <motion.img src="/art/p-riley.webp" alt="" className="illus absolute top-1/2 h-[46px] w-[46px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream-2 object-cover object-top ring-4 ring-white" initial={false} animate={{ left: `${at < 0 ? 0 : pos[Math.min(4, at)]}%` }} transition={{ duration: 0.9, ease: EASE }} />
+      </div>
+      <At at={1.0} className="mt-10 grid grid-cols-[1fr_1fr_1.9fr_1fr_1fr] gap-4 text-[16px] leading-snug">
+        <span />
+        <div className="col-span-1 col-start-2 rounded-[18px] bg-ink/[0.06] px-4 py-3">
+          <b>Measure:</b> pre → post gain on the 9 auto-scored items, split into factual and applied
+        </div>
+        <div className="rounded-[18px] bg-ink/[0.06] px-4 py-3">
+          <b>Measure:</b> process logs, every click, try and minute
+        </div>
+        <div className="rounded-[18px] bg-ink/[0.06] px-4 py-3">
+          <b>Same items</b>, matched forms
+        </div>
+        <div className="rounded-[18px] bg-ink/[0.06] px-4 py-3">
+          <b>Measure:</b> 6 experience ratings
+        </div>
       </At>
     </div>
   );
@@ -1178,44 +1249,49 @@ function HBar({ parts, at, total }: { parts: { n: number; c: string; l: string; 
 const BG_C = ["#a58a7c", "#7a5e52", "#4f7a2b"];
 const ED_C = ["#8f1d3a", "#3b1f14", "#a58a7c"];
 
+function DotGrid({ filled, color, next }: { filled: number; color: string; next: boolean }) {
+  return (
+    <div className="grid grid-cols-4 gap-[7px]">
+      {Array.from({ length: 16 }).map((_, i) => (
+        <motion.span key={i} className="aspect-square rounded-full" initial={false} animate={{ backgroundColor: i < filled ? color : "rgba(36,22,15,0.10)", scale: i < filled ? 1 : next && i === filled ? 0.95 : 0.7, boxShadow: next && i === filled ? `0 0 0 3px ${color}` : "0 0 0 0px rgba(0,0,0,0)" }} transition={{ type: "spring", stiffness: 520, damping: 22 }} />
+      ))}
+    </div>
+  );
+}
+
 function Assign() {
-  const n = useCount(1200, 0.8);
+  const n = useCount(260, 0.8);
   const still = n === 9999;
-  const s = still ? 3 : Math.max(0, n - 1) % 4;
-  const a = s >= 3 ? 16 : 15;
-  const who = ["p-maya", "p-alex", "p-lee", "p-sam"][still ? 0 : Math.floor(Math.max(0, n - 1) / 4) % 4];
+  const k = still ? 32 : Math.min(32, Math.max(0, n - 1) % 44); // place 32, hold, restart
+  const a = Math.ceil(k / 2);
+  const b = Math.floor(k / 2);
+  const nextTo = k >= 32 ? null : a > b ? "B" : "A";
   return (
     <div className="card flex h-full flex-col rounded-[26px] p-6">
       <p className="text-[20px] font-bold">Balanced assignment</p>
-      <div className="mt-5 grid gap-4">
-        {["A learner arrives", "The site counts people in each version (finished plus active)", "The learner goes to the version with fewer"].map((x, i) => (
-          <motion.div key={x} className="flex items-start gap-3" animate={{ opacity: s >= i ? 1 : 0.3 }}>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-bold text-porcelain">{i + 1}</span>
-            <span className="text-[17px] leading-snug">{x}</span>
-          </motion.div>
+      <p className="mt-1 text-[15.5px] leading-snug text-muted">Each new learner goes to the version with fewer people, counting finished plus active.</p>
+      <div className="mt-5 grid grid-cols-2 gap-4">
+        {(
+          [
+            ["A", A_C, a],
+            ["B", B_C, b],
+          ] as [string, string, number][]
+        ).map(([v, c, f]) => (
+          <div key={v} className="relative rounded-2xl bg-cream-2/60 p-4">
+            <div className="mb-3 flex items-baseline justify-between">
+              <span className="text-[16px] font-bold" style={{ color: c }}>
+                Version {v}
+              </span>
+              <span className="font-giant text-[34px] tabular-nums leading-none" style={{ color: c }}>
+                {f}
+              </span>
+            </div>
+            <DotGrid filled={f} color={c} next={nextTo === v} />
+          </div>
         ))}
       </div>
-      <div className="relative mt-5 flex h-[76px] items-center justify-center">
-        <AnimatePresence mode="popLayout">
-          <motion.img key={who} src={`/art/${who}.webp`} alt="" className="illus h-[68px] w-[68px] rounded-full bg-cream-2 object-cover object-top ring-4 ring-white" initial={{ opacity: 0, y: -24, scale: 0.8 }} animate={{ opacity: 1, x: !still && s >= 2 ? -160 : 0, y: !still && s >= 2 ? 56 : 0, scale: !still && s >= 2 ? 0.5 : 1 }} exit={{ opacity: 0, scale: 0.3 }} transition={{ type: "spring", stiffness: 170, damping: 19 }} />
-        </AnimatePresence>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        {[
-          { v: "A", c: A_C, k: a },
-          { v: "B", c: B_C, k: 16 },
-        ].map((g) => (
-          <motion.div key={g.v} className="rounded-2xl px-3 py-3 text-center" animate={{ backgroundColor: s >= 2 && g.v === "A" ? "#dfe9f6" : "#f5ecdc", scale: s === 2 && g.v === "A" ? 1.05 : 1 }}>
-            <p className="text-[15px] font-bold" style={{ color: g.c }}>
-              Version {g.v}
-            </p>
-            <p className="font-giant text-[44px]" style={{ color: g.c }}>
-              {s >= 1 ? g.k : "–"}
-            </p>
-          </motion.div>
-        ))}
-      </div>
-      <p className="mt-4 text-[16px] font-semibold leading-snug">The group depended on arrival time, not on who the learner was.</p>
+      <p className="mt-4 text-[14px] text-muted">Ring: where the next learner goes.</p>
+      <p className="mt-3 text-[16px] font-semibold leading-snug">Not random: the group depended on arrival time, not on who the learner was.</p>
     </div>
   );
 }
