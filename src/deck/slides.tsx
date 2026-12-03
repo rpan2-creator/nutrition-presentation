@@ -384,13 +384,13 @@ function S8() {
         </div>
       </div>
       <div className="grid h-[752px] grid-cols-2 grid-rows-3 gap-3 pt-1">
-        <Tile principle="Pretraining: key terms first" evidence={<>Key terms from lesson 1 reused in lessons 2–5; calories per gram <b>50% → 84%</b></>}>
+        <Tile principle="Pretraining: key terms first" evidence={<>Lesson 1&rsquo;s key fact: calories per gram <b>50% → 84%</b></>}>
           <PretrainDemo />
         </Tile>
         <Tile principle="Segmenting: short lessons, practice after" evidence={<><b>160 of 160</b> visits finished Learn first; longer reading → better first try (<b>48% vs 43%</b>)</>}>
           <SegmentDemo />
         </Tile>
-        <Tile principle="Multimedia: open baskets of foods" evidence={<>Goal 1, taught with food pictures: <b>53% → 75%</b> on its items</>}>
+        <Tile principle="Multimedia: open baskets of foods" evidence={<>Goal 1 rose <b>53% → 75%</b></>}>
           <BucketDemo />
         </Tile>
         <Tile principle="Contiguity: kcal under each food" evidence={<>In-slide food comparisons: <b>81–84%</b> right on the first try</>}>
@@ -399,7 +399,7 @@ function S8() {
         <Tile principle="Practice + explanatory feedback" evidence={<>First-try accuracy predicts the post-check (<b>ρ = .41</b>), beyond the pre-check</>}>
           <FeedbackDemo />
         </Tile>
-        <Tile principle="Personalization + embodiment: Bo" tone="dark" evidence={<>Voice is off by default; learners choose it. <b>16 of 32</b> turned it on</>}>
+        <Tile principle="Personalization + embodiment: Bo" tone="dark" evidence={<>Voice is off by default; learners choose it. <b>16 of 32</b> tried the voice</>}>
           <BoDemo />
         </Tile>
       </div>
@@ -587,23 +587,11 @@ function GoalBars({ pre, post, color, at }: { pre: number; post: number; color: 
 }
 
 const BYGOAL = [
-  { n: 1, name: "Know what food provides", pre: 53, post: 75, note: "Where the learning happened" },
-  { n: 2, name: "Choose and justify (Q1)", pre: 94, post: 69, note: "Post version of Q1 was harder; Q9 not scored" },
-  { n: 3, name: "Plan eating across a day", pre: 92, post: 97, note: "Already known; little room to grow" },
+  { n: 1, name: "Know what food provides", pre: 53, post: 75, note: "Where the learning happened." },
+  { n: 2, name: "Choose and justify (Q1)", pre: 94, post: 69, note: "Rests on one auto-scored item, and its post version was harder: one item can't show learning either way." },
+  { n: 3, name: "Plan eating across a day", pre: 92, post: 97, note: "Already known before the module." },
 ];
 
-const TASKS = [
-  { t: "Jamie's exam breakfast", a: 97 },
-  { t: "Which one lasts?", a: 74 },
-  { t: "Size three servings", a: 66 },
-  { t: "Alex's protein", a: 59 },
-  { t: "Maya's practice day", a: 44 },
-  { t: "Read an energy label", a: 40 },
-  { t: "Riley's lunch", a: 38 },
-  { t: "Help Lee", a: 28 },
-  { t: "Plan Jamie's whole day", a: 12, hot: true },
-  { t: "Pack the buckets", a: 3, hot: true },
-];
 
 function S13() {
   const run = useOn(3.0);
@@ -655,21 +643,48 @@ function S13() {
               <p className="mt-1 text-[16px] font-semibold">{g.note}</p>
             </At>
           ))}
+          <At at={3.0} className="px-1 text-[15px] font-semibold leading-snug text-red-2">
+            Backward design checking its own test: goal 2 needs more than one auto-scored item.
+          </At>
         </At>
         <div>
-          <p className="text-[17px] font-bold">How learning happened: Try-it right on the first try</p>
-          <div className="mt-2 grid gap-1">
-            {TASKS.map((tk, i) => (
-              <div key={tk.t} className={`grid grid-cols-[170px_1fr_40px] items-center gap-2 rounded-lg px-1.5 py-0.5 ${tk.hot ? "bg-wrong-tint" : ""}`}>
-                <span className={`text-[14.5px] ${tk.hot ? "font-bold text-red-2" : ""}`}>{tk.t}</span>
-                <GrowBar value={tk.a} color={tk.hot ? "var(--red)" : "var(--ok)"} run={run} delay={i * 0.05} height={11} />
-                <span className={`text-[14.5px] font-semibold tabular-nums ${tk.hot ? "text-red-2" : ""}`}>{tk.a}%</span>
+          <p className="text-[19px] font-bold">Were they really learning?</p>
+          <div className="mt-3 grid gap-3">
+            <At at={2.0} x={16} y={0} className="card-quiet flex items-center gap-4 rounded-[18px] px-4 py-3">
+              <span className="font-giant w-[92px] shrink-0 text-[40px] leading-none text-ink">
+                <CountUp to={30} delay={2.1} />
+                <span className="text-[20px]"> min</span>
+              </span>
+              <span className="text-[15px] leading-snug">of active time for a typical learner; no page left in under 3 seconds</span>
+            </At>
+            <At at={2.5} x={16} y={0} className="card-quiet rounded-[18px] px-4 py-3">
+              <div className="flex items-baseline gap-3">
+                <span className="font-giant text-[40px] leading-none text-ok">
+                  <CountUp to={58} delay={2.6} suffix="%" />
+                </span>
+                <span className="text-[15px] leading-snug">right on the first try</span>
               </div>
-            ))}
+              <div className="relative mt-2 h-[12px] rounded-full bg-ink/10">
+                <motion.div className="h-full rounded-full bg-ok" initial={false} animate={{ width: run ? "58%" : "0%" }} transition={{ duration: 0.9, ease: EASE }} />
+                <span className="absolute -top-1 bottom-[-4px] w-[3px] rounded bg-ink" style={{ left: "33%" }} />
+              </div>
+              <p className="mt-1.5 text-[13.5px] leading-snug text-muted">Black tick: about 33% by guessing. Only 1 of 32 learners was at guessing level.</p>
+            </At>
+            <At at={3.0} x={16} y={0} className="card-quiet rounded-[18px] px-4 py-3">
+              <div className="grid grid-cols-16 gap-[4px]" style={{ gridTemplateColumns: "repeat(16, 1fr)" }}>
+                {Array.from({ length: 32 }).map((_, k) => (
+                  <motion.span key={k} className="aspect-square rounded-full bg-ok" initial={false} animate={{ scale: run ? 1 : 0, opacity: run ? 1 : 0 }} transition={{ delay: run ? 0.4 + k * 0.025 : 0, type: "spring", stiffness: 500, damping: 20 }} />
+                ))}
+              </div>
+              <p className="mt-2 text-[15px] leading-snug">All 32 used optional extras nobody required.</p>
+            </At>
+            <At at={3.6} x={16} y={0} className="rounded-[18px] bg-night px-4 py-3 text-porcelain">
+              <p className="text-[13.5px] font-semibold text-porcelain/60">Strongest evidence</p>
+              <p className="mt-1 text-[15.5px] leading-snug">
+                First-try accuracy predicts the post-check (<b className="text-[#9fd07a]">ρ = .41</b>), even after the pre-check. Random clicking couldn&rsquo;t produce that.
+              </p>
+            </At>
           </div>
-          <At at={3.6} className="mt-3 rounded-[18px] bg-ok-tint px-4 py-3 text-[15.5px] leading-snug">
-            First-try accuracy predicts the post-check (<b>ρ = .41</b>), even after the pre-check (p = .018); time and clicks do not. The two hardest tasks are the skills the CTA flagged.
-          </At>
         </div>
       </div>
     </div>
@@ -1259,18 +1274,22 @@ function DotGrid({ filled, color, next }: { filled: number; color: string; next:
   );
 }
 
+/* who went where: a coin decides ties, the smaller group wins otherwise */
+const COIN = [1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0]; // 1 = A
+const SIDES = Array.from({ length: 32 }, (_, k) => (k % 2 === 0 ? COIN[k / 2] : 1 - COIN[(k - 1) / 2]));
+
 function Assign() {
-  const n = useCount(260, 0.8);
+  const n = useCount(420, 0.8);
   const still = n === 9999;
-  const k = still ? 32 : Math.min(32, Math.max(0, n - 1) % 44); // place 32, hold, restart
-  const a = Math.ceil(k / 2);
-  const b = Math.floor(k / 2);
-  const nextTo = k >= 32 ? null : a > b ? "B" : "A";
+  const k = still ? 32 : Math.min(32, Math.max(0, n - 1) % 42); // place 32, hold, restart
+  const a = SIDES.slice(0, k).filter((x) => x === 1).length;
+  const b = k - a;
+  const tie = k < 32 && a === b;
+  const nextTo = k >= 32 ? null : SIDES[k] === 1 ? "A" : "B";
   return (
     <div className="card flex h-full flex-col rounded-[26px] p-6">
-      <p className="text-[20px] font-bold">Balanced assignment</p>
-      <p className="mt-1 text-[15.5px] leading-snug text-muted">Each new learner goes to the version with fewer people, counting finished plus active.</p>
-      <div className="mt-5 grid grid-cols-2 gap-4">
+      <p className="text-[20px] font-bold leading-tight">Randomly assigned on arrival, kept balanced between versions</p>
+      <div className="relative mt-5 grid grid-cols-2 gap-4">
         {(
           [
             ["A", A_C, a],
@@ -1289,9 +1308,19 @@ function Assign() {
             <DotGrid filled={f} color={c} next={nextTo === v} />
           </div>
         ))}
+        <motion.div className="absolute left-1/2 top-[-18px] flex -translate-x-1/2 items-center gap-2 rounded-full bg-night px-3 py-1 text-[13px] font-bold text-porcelain" initial={false} animate={{ opacity: tie ? 1 : 0, y: tie ? 0 : 6 }} transition={{ duration: 0.18 }}>
+          <motion.span className="grid h-5 w-5 place-items-center rounded-full bg-[#e9b949] text-[11px] text-night" animate={{ rotateY: tie ? [0, 540] : 0 }} transition={{ duration: 0.4 }}>
+            {nextTo ?? ""}
+          </motion.span>
+          tie: coin flip
+        </motion.div>
       </div>
-      <p className="mt-4 text-[14px] text-muted">Ring: where the next learner goes.</p>
-      <p className="mt-3 text-[16px] font-semibold leading-snug">Not random: the group depended on arrival time, not on who the learner was.</p>
+      <div className="mt-4 grid gap-1.5 text-[14.5px] leading-snug text-muted">
+        <p>We sent out one link and couldn&rsquo;t control when anyone clicked.</p>
+        <p>
+          Each new learner goes to the version with fewer people <span className="text-ink">(ring)</span>; a coin flip breaks ties.
+        </p>
+      </div>
     </div>
   );
 }
@@ -1328,18 +1357,6 @@ function SPeople() {
               </div>
             </At>
           ))}
-          <At at={2.6} className="grid grid-cols-[210px_1fr_1fr] items-center gap-x-6 py-4">
-            <span className="text-[19px] font-semibold">Pre-check</span>
-            <span className="font-giant text-[52px]" style={{ color: A_C }}>
-              <CountUp to={72} delay={2.7} suffix="%" />
-            </span>
-            <span className="flex items-baseline gap-4">
-              <span className="font-giant text-[52px]" style={{ color: B_C }}>
-                <CountUp to={69} delay={2.8} suffix="%" />
-              </span>
-              <span className="rounded-full bg-ok-tint px-3 py-1 text-[16px] font-bold text-ok">p = .47, equal</span>
-            </span>
-          </At>
         </div>
       </div>
       <At at={3.2} className="absolute bottom-[86px] left-[80px] right-[80px] text-[16px] text-muted">
@@ -1419,23 +1436,28 @@ function SResults() {
       <div className="mt-4 grid grid-cols-[1fr_1fr_430px] gap-8">
         {(
           [
-            ["A", A_C, [72, 83], "A · read the expert", "72% → 83%", "+10 pts, p = .011"],
-            ["B", B_C, [69, 81], "B · write, then compare", "69% → 81%", "+12 pts, p = .030"],
-          ] as ["A" | "B", string, [number, number], string, string, string][]
-        ).map(([g, c, m, l, a, b], i) => (
+            ["A", A_C, [72, 83], "A · read the expert", "72% → 83%", "+10 pts, ", "p = .011"],
+            ["B", B_C, [69, 81], "B · write, then compare", "69% → 81%", "+12 pts, ", "p = .030"],
+          ] as ["A" | "B", string, [number, number], string, string, string, string][]
+        ).map(([g, c, m, l, a, b, pv], i) => (
           <At key={g} at={0.3 + i * 0.4}>
             <SlopePanel g={g} at={0.6 + i * 0.5} color={c} mean={m} label={l} />
             <p className="font-giant text-center text-[46px]" style={{ color: c }}>
               {a}
             </p>
-            <p className="text-center text-[20px] font-bold">{b}</p>
+            <p className="text-center text-[20px] font-bold">
+              {b}
+              <span className="rounded-full bg-ok-tint px-2 py-0.5 text-ok">{pv}</span>
+            </p>
           </At>
         ))}
         <div className="grid content-start gap-3 pt-2">
           <At at={2.6} x={20} y={0} className="rounded-[22px] bg-night px-5 py-4 text-porcelain">
             <p className="text-[15px] font-semibold text-porcelain/60">All 32 learners</p>
             <p className="font-giant text-[38px]">70% → 82%</p>
-            <p className="text-[17px]">+11 pts, p &lt; .001</p>
+            <p className="text-[17px]">
+              +11 pts, <span className="font-bold text-[#9fd07a]">p &lt; .001</span>
+            </p>
           </At>
           <At at={3.4} x={20} y={0} className="card rounded-[22px] px-5 py-4">
             <p className="text-[15px] font-semibold text-muted">A vs B</p>
@@ -1448,7 +1470,7 @@ function SResults() {
           </At>
           <At at={5.0} className="grid gap-2 px-1 text-[15px] leading-snug text-muted">
             <p>
-              <b className="text-ink">Robust:</b> without the 6 rushed or interrupted sessions, the gain holds (73% → 84%, p &lt; .001) and A vs B still doesn&rsquo;t differ (p = .35).
+              <b className="text-ink">Robust:</b> removing 6 sessions (under 10 minutes active, pre-check answers under 5 seconds, or a break over 4 hours) leaves the conclusion the same: learners improved (73% → 84%, <span className="font-semibold text-ok">p &lt; .001</span>), and the versions didn&rsquo;t differ (p = .35).
             </p>
             <p>Ratings 4.4–4.6 of 5 in both versions. &ldquo;Very well structured and clear instructions.&rdquo;</p>
           </At>
@@ -1503,7 +1525,10 @@ function SBackupCI() {
     <div className={`relative h-full w-full ${pad}`}>
       <Head k="Backup" title="Did writing help? B − A, difference in gain" size={48} />
       <div className="card mt-8 max-w-[1100px] rounded-[26px] px-8 py-6">
-        <p className="text-[17px] text-muted">All 32 learners, and again without the 6 rushed or interrupted sessions. 95% confidence intervals; a bar that crosses zero means no reliable difference.</p>
+        <p className="text-[17px] text-muted">All 32 learners, and again without 6 sessions. 95% confidence intervals; a bar that crosses zero means no reliable difference.</p>
+        <p className="mt-2 rounded-xl bg-cream-2/70 px-4 py-2 text-[16px] leading-snug">
+          <b>&ldquo;26, cleaned&rdquo;</b> removes 6 sessions: under 10 minutes active, pre-check answers under 5 seconds, or a break over 4 hours.
+        </p>
         <div className="mt-5">
           <Forest
             at={0.4}
