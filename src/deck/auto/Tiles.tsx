@@ -17,7 +17,10 @@ export function Tile({ principle, children, evidence, tone = "light" }: { princi
     <div className={`flex h-full min-h-0 flex-col overflow-hidden rounded-[24px] ${tone === "dark" ? "bg-night text-porcelain" : "card"}`}>
       <p className="px-5 pt-3 text-[18px] font-bold leading-tight">{principle}</p>
       <div className="relative min-h-0 flex-1">{children}</div>
-      <p className={`border-t px-5 py-2 text-[14px] leading-snug ${tone === "dark" ? "border-white/10 text-porcelain/80" : "border-line/70 bg-cream-2/40"}`}>{evidence}</p>
+      <p className={`border-t px-5 py-2 text-[14px] leading-snug ${tone === "dark" ? "border-white/10 text-porcelain/80" : "border-line/70 bg-cream-2/40"}`}>
+        <span className={`mr-1.5 font-bold ${tone === "dark" ? "text-[#e9b949]" : "text-red-2"}`}>What we saw:</span>
+        {evidence}
+      </p>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { SlideView } from "./slides";
 import { Rail } from "./Chrome";
 import { useDeck, useKeys } from "./sync";
 
-const DARK = new Set([14]);
+const DARK = new Set([16]);
 const INTERACTIVE = "[data-demo],button,a,input,textarea,select,label,[role=button],[role=radio],[draggable=true]";
 
 /** Audience view: the slide, full screen. Click / space / → to advance. */

@@ -1,17 +1,17 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { SLIDES } from "./content";
+import { FIRST_BACKUP, SLIDES } from "./content";
 
 /** Quiet progress rail along the bottom of every slide: design part, then the study. */
 export function Rail({ slide, step, dark = false, onJump }: { slide: number; step: number; dark?: boolean; onJump?: (i: number) => void }) {
   return (
     <div className="pointer-events-auto absolute bottom-[34px] left-[88px] right-[88px] flex items-center gap-5" data-demo>
       <div className="flex flex-1 items-center gap-1.5">
-        {SLIDES.map((s, i) => {
+        {SLIDES.slice(0, FIRST_BACKUP).map((s, i) => {
           const done = i < slide;
           const now = i === slide;
-          const study = i >= 7 && i <= 11;
+          const study = i >= 9 && i <= 15;
           const frac = now ? (step + 1) / s.steps : done ? 1 : 0;
           return (
             <button key={s.id} onClick={(e) => (e.stopPropagation(), onJump?.(i))} aria-label={`Slide ${i + 1}: ${s.title}`} className="group relative h-[18px] flex-1">
@@ -23,7 +23,7 @@ export function Rail({ slide, step, dark = false, onJump }: { slide: number; ste
         })}
       </div>
       <span className={`text-[17px] font-semibold tabular-nums ${dark ? "text-white/60" : "text-muted"}`}>
-        {slide + 1} / {SLIDES.length}
+        {slide >= FIRST_BACKUP ? `Backup ${slide - FIRST_BACKUP + 1}` : `${slide + 1} / ${FIRST_BACKUP}`}
       </span>
     </div>
   );

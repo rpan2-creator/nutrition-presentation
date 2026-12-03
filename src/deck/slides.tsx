@@ -6,9 +6,8 @@ import QRCode from "qrcode";
 import { Bowl } from "@/components/BoArt";
 import { IDEA_SCENES } from "@/components/home/BigIdeas";
 import { MODULE_URL } from "./content";
-import { At, EASE, GrowBar, prog, useCount, useOn, useSeconds, useStill } from "./kit";
+import { At, CountUp, EASE, GrowBar, prog, useCount, useOn, useSeconds, useStill } from "./kit";
 import { Ballet } from "./auto/Ballet";
-import { LessonScenes } from "./auto/LessonScenes";
 import { AutoJamie } from "./auto/AutoJamie";
 import { AutoAB } from "./auto/AutoAB";
 import { BoDemo, BucketDemo, ContiguityDemo, FeedbackDemo, PretrainDemo, SegmentDemo, Tile, WorkedDemo } from "./auto/Tiles";
@@ -21,7 +20,7 @@ export interface SlideProps {
 }
 
 const IDEA = IDEA_SCENES;
-const A_C = "#24160f";
+const A_C = "#2a6fbf";
 const B_C = "#c8402a";
 const pad = "px-[80px] pt-[60px] pb-[90px]";
 const LESSON = ["What's in your food", "What makes a meal last", "What your body needs", "How much is on the plate", "Real life"];
@@ -61,119 +60,69 @@ function S1() {
 
 /* ───────────── 2 · Problem, target learners, domain ───────────── */
 
+function Trend({ label, rise, color, at }: { label: string; rise: boolean; color: string; at: number }) {
+  const on = useOn(at);
+  const d = rise ? "M6 70 C 60 66, 110 40, 214 10" : "M6 48 C 70 46, 140 50, 214 47";
+  return (
+    <div className="flex items-center gap-4">
+      <svg width="230" height="80" viewBox="0 0 230 80" className="shrink-0 overflow-visible">
+        <line x1="6" x2="222" y1="76" y2="76" stroke="rgba(36,22,15,.15)" />
+        <motion.path d={d} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" initial={false} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 1.1, ease: EASE }} />
+        <motion.circle r="7" fill={color} cx={214} cy={rise ? 10 : 47} initial={false} animate={{ scale: on ? 1 : 0 }} transition={{ delay: 1.0, type: "spring", stiffness: 400, damping: 15 }} />
+      </svg>
+      <span className="text-[19px] font-semibold leading-tight">
+        {label}
+        <span className="block text-[15px] font-bold" style={{ color }}>
+          {rise ? "went up" : "barely changed"}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 function S2() {
   return (
-    <div className={`relative grid h-full w-full grid-cols-[1fr_520px] gap-14 ${pad}`}>
-      <div>
+    <div className={`relative grid h-full w-full grid-cols-[1fr_640px] gap-12 ${pad}`}>
+      <div className="flex flex-col">
         <p className="text-[21px] font-semibold text-red-2">The problem</p>
-        <h2 className="font-giant mt-4 text-[90px] text-ink">Knowing nutrition facts is not enough to choose a better meal.</h2>
-        <div className="mt-8 grid gap-3">
-          <At at={0.8} x={-16} y={0} className="flex items-start gap-4 border-l-4 border-red pl-5">
-            <p className="text-[22px] leading-snug">
-              A cooking show for off-campus college students raised nutrition knowledge but <b>barely changed what they ate</b>.
-              <span className="mt-1 block text-[15px] text-muted">Good Grubbin&rsquo;: impact of a TV cooking show for college students living off campus</span>
-            </p>
-          </At>
-          <At at={1.8} x={-16} y={0} className="flex items-start gap-4 border-l-4 border-ok pl-5">
-            <p className="text-[22px] leading-snug">
-              Modules that <b>practice decisions</b> improved students&rsquo; reasoning about food choices.
-              <span className="mt-1 block text-[15px] text-muted">Using interactive nutrition modules to increase critical thinking skills in college courses</span>
-            </p>
-          </At>
-        </div>
-        <div className="mt-7 grid grid-cols-2 gap-4">
-          <At at={2.8} className="card rounded-[22px] px-5 py-4">
+        <h2 className="font-giant mt-4 text-[98px] text-ink">Knowing nutrition facts is not enough to choose a better meal.</h2>
+        <div className="mt-auto grid grid-cols-2 gap-4">
+          <At at={3.0} className="card rounded-[22px] px-5 py-4">
             <p className="text-[15px] font-semibold text-muted">Target learners</p>
-            <p className="mt-1 text-[19px] leading-snug">College students, 18+, no formal nutrition training, now deciding what, when and how much to eat on their own.</p>
+            <p className="mt-1 text-[19px] leading-snug">College students, 18+, with no formal nutrition training, now choosing what, when and how much to eat on their own.</p>
           </At>
-          <At at={3.3} className="card rounded-[22px] px-5 py-4">
-            <p className="text-[15px] font-semibold text-muted">Domain and unit</p>
-            <p className="mt-1 text-[19px] leading-snug">Practical everyday nutrition: one 30-minute web unit of five lessons, from the Dietary Guidelines 2025–2030 and the Harvard Healthy Eating Plate.</p>
+          <At at={3.4} className="card rounded-[22px] px-5 py-4">
+            <p className="text-[15px] font-semibold text-muted">Domain</p>
+            <p className="mt-1 text-[19px] leading-snug">Everyday nutrition, from the Dietary Guidelines 2025–2030. SHAPE America Health Education Standards 1 and 5.</p>
           </At>
         </div>
       </div>
-      <div>
-        <p className="mb-3 text-[20px] font-semibold">One unit, five lessons</p>
-        <LessonScenes />
-        <p className="mt-2 text-[14px] text-muted">In the module, each lesson is called a &ldquo;big idea&rdquo;.</p>
+      <div className="grid content-start gap-5 pt-2">
+        <At at={0.4} x={24} y={0} className="card rounded-[26px] px-6 py-5">
+          <p className="text-[19px] font-bold">A TV cooking show for students</p>
+          <div className="mt-3 grid gap-2">
+            <Trend label="Nutrition knowledge" rise color="#4f7a2b" at={0.8} />
+            <Trend label="What they ate" rise={false} color="#c8402a" at={1.2} />
+          </div>
+          <p className="mt-3 text-[14px] leading-snug text-muted">Clifford et al., 2009, Journal of Nutrition Education and Behavior</p>
+        </At>
+        <At at={1.8} x={24} y={0} className="rounded-[26px] bg-night px-6 py-5 text-porcelain">
+          <p className="text-[19px] font-bold leading-snug">Adding a decision-making framework to online nutrition modules improved college students&rsquo; critical thinking about food choices.</p>
+          <div className="mt-3 [&_span]:text-porcelain">
+            <Trend label="Critical thinking about food choices" rise color="#e9b949" at={2.2} />
+          </div>
+          <p className="mt-3 text-[14px] leading-snug text-porcelain/60">McNamara et al., 2020, Journal of Nutrition Education and Behavior</p>
+        </At>
+        <At at={2.8} className="text-[20px] leading-snug">
+          So the unit practices <b>decisions</b>, not only facts.
+        </At>
       </div>
     </div>
   );
 }
 
-/* ───────────── 3 · Learning goals → KCs → items ───────────── */
 
-type KcType = "fact" | "concept" | "principle" | "skill";
-const KT: Record<KcType, string> = { fact: "#76645a", concept: "#b86e00", principle: "#4f7a2b", skill: "#8f1d3a" };
-const GOALS: { goal: string; kcs: [string, KcType][]; items: [string, string][] }[] = [
-  { goal: "identify each food's nutrient roles and estimate energy at 4 / 4 / 9 kcal per gram", kcs: [["Energy per gram", "fact"], ["Foods with several roles", "concept"]], items: [["Q2", "fact"], ["Q5", "applied"]] },
-  { goal: "choose a snack or meal with steady energy, and explain why", kcs: [["What makes a meal digest slowly", "principle"], ["Explaining a choice", "skill"]], items: [["Q1", "applied"], ["Q9", "written"]] },
-  { goal: "tell which vitamins the body stores, and spread protein across the day", kcs: [["What the body stores", "fact"], ["Spread protein across the day", "principle"]], items: [["Q3", "fact"], ["Q4", "applied"]] },
-  { goal: "compare foods by nutrients per calorie and by fat type", kcs: [["Same calories, different nutrients", "concept"], ["Saturated vs unsaturated fat", "fact"]], items: [["Q7", "applied"], ["Q8", "fact"]] },
-  { goal: "plan when to eat and drink around a day's schedule", kcs: [["Timing for what comes next", "principle"], ["Water through the day", "skill"]], items: [["Q6", "applied"], ["Q10", "applied"]] },
-];
-
-function S3() {
-  const n = useCount(2100, 2.2);
-  const hot = n === 0 || n === 9999 ? -1 : (n - 1) % 5;
-  return (
-    <div className={`relative h-full w-full ${pad}`}>
-      <Head k="Learning goals, knowledge components, assessment" title="Given a realistic case, the learner can …" />
-      <div className="mt-3 grid grid-cols-[270px_1fr_440px_180px] gap-x-6 px-4 text-[15px] font-semibold text-muted">
-        <span>Learning goal</span>
-        <span />
-        <span>Knowledge components (KLI type)</span>
-        <span>Pre/post items</span>
-      </div>
-      <div className="mt-2 grid gap-2.5">
-        {GOALS.map((g, i) => {
-          const on = hot === i;
-          return (
-            <At key={i} at={0.2 + i * 0.15} x={-20} y={0}>
-              <motion.div className="grid grid-cols-[270px_1fr_440px_180px] items-center gap-6 rounded-[22px] py-2.5 pl-3 pr-4" animate={{ backgroundColor: on ? "#fffaf1" : "rgba(255,250,241,0.4)", boxShadow: on ? `0 0 0 3px ${IDEA[i].accent}, 0 18px 36px -26px rgba(60,20,10,.5)` : "0 0 0 1px rgba(36,22,15,0.06)" }} transition={{ duration: 0.35 }}>
-                <GoalChip i={i} />
-                <p className="text-[21px] leading-snug">{g.goal}</p>
-                <div className="grid gap-1.5">
-                  {g.kcs.map(([k, t]) => (
-                    <span key={k} className="flex items-center justify-between gap-3 rounded-xl bg-cream-2/70 px-3 py-1.5 text-[17px]">
-                      {k}
-                      <span className="text-[13px] font-semibold" style={{ color: KT[t] }}>
-                        {t}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  {g.items.map(([q, kind]) => (
-                    <span key={q} className="flex-1 rounded-xl bg-night px-2 py-1.5 text-center text-porcelain">
-                      <span className="block text-[20px] font-bold">{q}</span>
-                      <span className="block text-[12px] font-semibold" style={{ color: kind === "fact" ? "#e2d3b9" : kind === "written" ? "#ff9b87" : "#b9d99a" }}>
-                        {kind}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            </At>
-          );
-        })}
-      </div>
-      <At at={1.6} className="absolute bottom-[92px] left-[80px] right-[80px] flex flex-wrap items-center gap-x-6 gap-y-1 text-[16px] text-muted">
-        <span>
-          <span className="font-semibold text-ink">Content:</span> Dietary Guidelines 2025–2030, Harvard Healthy Eating Plate
-        </span>
-        <span>
-          <span className="font-semibold text-ink">Standards:</span> SHAPE America 1 (use health information), 5 (make decisions)
-        </span>
-        <span>
-          <span className="font-semibold text-ink">Assessment:</span> 10 matched pre/post items, 3 fact, 6 applied, 1 written
-        </span>
-      </At>
-    </div>
-  );
-}
-
-/* ───────────── 4 · What the CTA showed ───────────── */
+/* ───────────── 4 · CTA ───────────── */
 
 const STAGES = [
   { t: "Theoretical model", s: "Six reasoning steps and their KCs for “Build a day that fits the goal”" },
@@ -195,7 +144,7 @@ function S4() {
   const nv = Math.min(6, useCount(900, 5.0));
   return (
     <div className={`relative h-full w-full ${pad}`}>
-      <Head k="Cognitive task analysis" title="Both could name protein foods. Only the expert could use them." size={52} />
+      <Head k="To find what’s hard about these goals, we ran a CTA" title="Both could name protein foods. Only the expert could use them." size={52} />
       <div className="mt-6 flex items-stretch gap-3">
         {STAGES.map((s, i) => (
           <motion.div key={s.t} className="flex flex-1 items-start gap-3 rounded-[18px] px-4 py-3" animate={{ backgroundColor: i <= stage ? (i === 2 ? "#24160f" : "#fffaf1") : "rgba(255,250,241,0.3)", color: i === 2 && i <= stage ? "#f4ecdd" : "#24160f", opacity: i <= stage ? 1 : 0.35 }}>
@@ -348,62 +297,12 @@ function S5() {
 
 /* ───────────── 6 · Built backward ───────────── */
 
-const CHAIN = [
-  { kcs: "Energy per gram\nFoods with several roles", items: "Q2 Energy per gram\nQ5 Several roles", tries: "Read an energy label\nPack the buckets", lessons: "Four buckets, energy per gram, the granola bar" },
-  { kcs: "Digests fast or slow\nExplaining a choice", items: "Q1 Steadiest snack\nQ9 Explain why", tries: "Jamie's exam breakfast\nWhich one lasts?", lessons: "Follow one spoonful, then slow it down" },
-  { kcs: "What the body stores\nSpread protein", items: "Q3 Stored or not\nQ4 Spreading protein", tries: "Alex's protein\nMaya's practice day", lessons: "Stored vs daily nutrients, energy use" },
-  { kcs: "Same calories, different nutrients\nFat types", items: "Q7 Per 200 kcal\nQ8 Fat types", tries: "Size three servings\nRiley's lunch", lessons: "Hand portions, same calories, fats" },
-  { kcs: "Timing for what comes next\nWater through the day", items: "Q6 Before an exam\nQ10 Practice-day water", tries: "Plan Jamie's whole day\nHelp Lee", lessons: "Timing around class and practice" },
-];
-const BUILD = ["Learning goal", "KCs", "Test items", "Try-it practice", "Lesson"];
-
-function S6() {
-  const n = useCount(2400, 1);
-  const col = n === 0 || n === 9999 ? -1 : (n - 1) % 5;
-  return (
-    <div className={`relative h-full w-full ${pad}`}>
-      <Head k="Backward design" title="Goal, then KCs, then the test, then practice, then the lesson" size={50} />
-      <div className="mt-6 grid grid-cols-[170px_repeat(5,1fr)] gap-x-3 gap-y-2">
-        <span />
-        {IDEA.map((s, i) => (
-          <motion.div key={s.n} animate={{ y: col === i ? -5 : 0, opacity: col === -1 || col === i ? 1 : 0.5 }}>
-            <GoalChip i={i} sub={false} className="py-2" />
-          </motion.div>
-        ))}
-        {BUILD.map((row, ri) => (
-          <div key={row} className="contents">
-            <div className="flex items-center gap-2.5 text-[18px] font-semibold">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-[13px] text-porcelain">{ri + 1}</span>
-              {row}
-            </div>
-            {CHAIN.map((c, ci) => {
-              const on = col === ci;
-              const body = ri === 0 ? GOALS[ci].goal : ri === 1 ? c.kcs : ri === 2 ? c.items : ri === 3 ? c.tries : `Lesson ${ci + 1}: ${c.lessons}`;
-              return (
-                <motion.div key={ci} className="relative whitespace-pre-line rounded-[16px] px-3.5 py-2.5 text-[15.5px] leading-snug" animate={{ opacity: col === -1 || on ? 1 : 0.28, backgroundColor: on ? "#fffaf1" : "rgba(255,250,241,0.45)", boxShadow: on ? `0 0 0 3px ${IDEA[ci].accent}` : "0 0 0 1px rgba(36,22,15,0.07)" }} transition={{ duration: 0.3, delay: on ? ri * 0.14 : 0 }}>
-                  {ri === 0 ? <span className="font-semibold">{body}</span> : body}
-                </motion.div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      <At at={1.2} className="absolute bottom-[90px] left-[80px] right-[80px] flex items-center gap-4 text-[20px]">
-        <span className="shrink-0 rounded-full bg-ink px-4 py-1.5 font-semibold text-porcelain">Every learning goal is tested twice</span>
-        <span className="text-muted">Lessons were written last, so every slide answers to a goal, a KC and a test item.</span>
-      </At>
-    </div>
-  );
-}
-
-/* ───────────── 7 · Five rounds of iteration ───────────── */
-
 const ROUNDS = [
   { who: "Google Form pilot", sub: "4 testers, novice to expert", heard: "Some questions feel repetitive; the expert found it easy", did: "Cut repeats; made items harder through application, not obscure facts" },
-  { who: "Dietitian 1", sub: "Jessica Rea, CMU nutrition", heard: "A real plan depends on health, allergies, access, medication", did: "No prescribed fat-loss or muscle-gain plans: everyday decisions and principles" },
+  { who: "Dietitian 1", sub: "a CMU dietitian", heard: "A real plan depends on health, allergies, access, medication", did: "No prescribed fat-loss or muscle-gain plans: everyday decisions and principles" },
   { who: "Two learner tests", sub: "think-aloud on the site", heard: "A tester clicked through without reading; feedback missed their choice", did: "Concept before practice, each step locked, feedback answers the learner's own choice" },
-  { who: "Dietitian 2", sub: "Barbara, nutrition expert", heard: "Equations and BMI won't help students; eat about every 4 hours", did: "Three parts of energy use, meal timing added, plain definitions with food examples" },
-  { who: "Study pilot", sub: "full run before launch", heard: "Hints gave answers away; “I'm not sure” and topic labels invited guessing", did: "Hints point where to look; “not sure” and labels removed; 2 items per goal" },
+  { who: "Dietitian 2", sub: "a nutrition expert", heard: "Equations and BMI won't help students; eat about every 4 hours", did: "Three parts of energy use, meal timing added, plain definitions with food examples" },
+  { who: "Study pilot", sub: "full run before launch", heard: "Hints gave answers away; “I'm not sure” and topic labels invited guessing", did: "Hints point where to look; “not sure” and labels removed; 2 items per lesson" },
 ];
 const BEFORE = ["What's in your food", "What your body uses: BMR, TDEE, BMI", "Portions by hand", "Adjust a plate"];
 
@@ -485,13 +384,13 @@ function S8() {
         </div>
       </div>
       <div className="grid h-[752px] grid-cols-2 grid-rows-3 gap-3 pt-1">
-        <Tile principle="Pretraining: lesson 1's key terms, reused later" evidence={<>Calories per gram: <b>50% → 84%</b> on the test</>}>
+        <Tile principle="Pretraining: key terms first" evidence={<>Key terms from lesson 1 reused in lessons 2–5; calories per gram <b>50% → 84%</b></>}>
           <PretrainDemo />
         </Tile>
         <Tile principle="Segmenting: short lessons, practice after" evidence={<><b>160 of 160</b> visits finished Learn first; longer reading → better first try (<b>48% vs 43%</b>)</>}>
           <SegmentDemo />
         </Tile>
-        <Tile principle="Multimedia: open baskets of foods" evidence={<>Sorted the fats well → fat item <b>82% vs 40%</b> right (p = .003)</>}>
+        <Tile principle="Multimedia: open baskets of foods" evidence={<>Goal 1, taught with food pictures: <b>53% → 75%</b> on its items</>}>
           <BucketDemo />
         </Tile>
         <Tile principle="Contiguity: kcal under each food" evidence={<>In-slide food comparisons: <b>81–84%</b> right on the first try</>}>
@@ -500,7 +399,7 @@ function S8() {
         <Tile principle="Practice + explanatory feedback" evidence={<>First-try accuracy predicts the post-check (<b>ρ = .41</b>), beyond the pre-check</>}>
           <FeedbackDemo />
         </Tile>
-        <Tile principle="Personalization + embodiment: Bo" tone="dark" evidence={<><b>16 of 32</b> turned Bo&rsquo;s voice on; 8 replayed a line</>}>
+        <Tile principle="Personalization + embodiment: Bo" tone="dark" evidence={<>Voice is off by default; learners choose it. <b>16 of 32</b> turned it on</>}>
           <BoDemo />
         </Tile>
       </div>
@@ -513,10 +412,10 @@ function S8() {
 function S9() {
   const lit = Math.min(4, useCount(900, 0.3));
   const cards = [
-    { k: "Learning goal 2", b: "Choose a snack or meal with steady energy, and explain why", tone: { background: IDEA[1].bg, color: IDEA[1].fg } },
+    { k: "Goal 2", b: "Given a situation that needs steady energy, choose the meal that lasts longer and justify it in one sentence.", tone: { background: IDEA[1].bg, color: IDEA[1].fg } },
     { k: "CTA gap", b: "“I put like proteins into it… those are good, right?” She could choose, not say why.", tone: { background: "#fffaf1", boxShadow: "0 0 0 1px rgba(36,22,15,.06), 0 18px 36px -26px rgba(60,20,10,.5)" } },
     { k: "Version B's prompt", b: "“Which idea does your choice use, and why does it help here?”", tone: { background: "#c8402a", color: "#ffffff" } },
-    { k: "Test item 9", b: "Riley eats a plain white roll before a 3-hour class. In one sentence, why could peanut butter help?", tone: { background: "#24160f", color: "#f4ecdd" } },
+    { k: "Measure", b: "Applied post-check items, such as Q1: the steadiest snack before a 2-hour lab.", tone: { background: "#24160f", color: "#f4ecdd" } },
   ];
   return (
     <div className={`relative h-full w-full ${pad}`}>
@@ -527,7 +426,7 @@ function S9() {
         {cards.map((c, i) => (
           <motion.div key={c.k} className="relative z-10 flex h-[270px] flex-col rounded-[26px] p-6" style={c.tone} initial={false} animate={{ opacity: i < lit ? 1 : 0.15, y: i < lit ? 0 : 16 }} transition={{ ease: EASE, duration: 0.5 }}>
             <p className="text-[18px] font-semibold opacity-75">{c.k}</p>
-            <p className="mt-3 text-[24px] font-semibold leading-snug">{c.b}</p>
+            <p className="mt-3 text-[22px] font-semibold leading-snug">{c.b}</p>
           </motion.div>
         ))}
       </div>
@@ -542,7 +441,7 @@ function S9() {
         </div>
         <div className="rounded-[22px] bg-night px-6 py-4 text-porcelain">
           <p className="text-[15px] font-semibold text-porcelain/60">Hypothesis</p>
-          <p className="mt-1 text-[19px] leading-snug">B gains more than A, most on the applied items and item 9, where reasoning matters.</p>
+          <p className="mt-1 text-[19px] leading-snug">B gains more than A, most on the applied items, where reasoning matters.</p>
         </div>
       </At>
     </div>
@@ -566,7 +465,7 @@ function S10() {
         <At at={0.6} className="card rounded-[18px] px-4 py-3">
           <p className="text-[13px] font-semibold text-muted">Held constant, and the one change</p>
           <p className="text-[16px] leading-snug">
-            Same lessons, tasks, feedback and expert explanation. <span className="font-semibold text-red-2">B adds: write one sentence before feedback, then tick the key points it made</span>, at all 5 Try-it tasks.
+            Same lessons, tasks, feedback and expert explanation. <span className="font-semibold text-red-2">B adds: write one sentence before feedback, then tick the key points it made</span>, at 5 of the 10 Try-it tasks, one per lesson.
           </p>
         </At>
       </div>
@@ -590,108 +489,6 @@ function S10() {
 }
 
 /* ───────────── 11 · The experiment ───────────── */
-
-function Dots({ n, filled, color, at = 0, size = 22 }: { n: number; filled: number; color: string; at?: number; size?: number }) {
-  const on = useOn(at);
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {Array.from({ length: n }).map((_, i) => (
-        <motion.span key={i} className="rounded-full" style={{ width: size, height: size, ...(i < filled ? { background: color } : { boxShadow: `inset 0 0 0 2.5px ${color}` }) }} initial={false} animate={on ? { scale: 1, opacity: i < filled ? 1 : 0.5 } : { scale: 0, opacity: 0 }} transition={{ delay: on ? i * 0.025 : 0, type: "spring", stiffness: 400, damping: 20 }} />
-      ))}
-    </div>
-  );
-}
-function Stack({ parts, at }: { parts: { n: number; c: string; l: string }[]; at: number }) {
-  const on = useOn(at);
-  return (
-    <div>
-      <div className="flex h-[30px] gap-[3px] overflow-hidden rounded-lg">
-        {parts.map((p, i) => (
-          <motion.span key={p.l} className="grid place-items-center overflow-hidden text-[14px] font-bold text-white" style={{ background: p.c }} initial={false} animate={{ flexGrow: on ? p.n : 0.001 }} transition={{ delay: i * 0.1, duration: 0.7, ease: EASE }}>
-            {p.n > 1 ? p.n : ""}
-          </motion.span>
-        ))}
-      </div>
-      <div className="mt-1.5 flex flex-wrap gap-x-4 text-[14px] text-muted">
-        {parts.map((p) => (
-          <span key={p.l} className="flex items-center gap-1.5">
-            <i className="h-2.5 w-2.5 rounded-sm" style={{ background: p.c }} />
-            {p.l} ({p.n})
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-const FLOW = ["Consent", "Pre-check, 10 items", "Module, version A or B", "Post-check, 10 matched items", "Survey, 6 ratings"];
-
-function S11() {
-  const n = useCount(1100);
-  const dot = n === 9999 ? 2 : n % 5;
-  return (
-    <div className={`relative h-full w-full ${pad}`}>
-      <Head k="The experiment" title="Participants, setup and measures" />
-      <div className="mt-8 grid grid-cols-[1fr_1fr] gap-12">
-        <div className="grid content-start gap-4">
-          <div className="grid grid-cols-[150px_1fr_1fr] gap-x-5 border-b border-line pb-2 text-[16px] font-semibold text-muted">
-            <span />
-            <span>Target learners</span>
-            <span>Our 32 finishers</span>
-          </div>
-          <At at={0.3} className="grid grid-cols-[150px_1fr_1fr] items-start gap-x-5">
-            <span className="text-[19px] font-bold">Who</span>
-            <span className="text-[19px]">College students, 18+</span>
-            <Stack at={0.5} parts={[{ n: 18, c: "#8f1d3a", l: "Undergrad" }, { n: 13, c: "#3b1f14", l: "Graduate" }, { n: 1, c: "#a58a7c", l: "Other" }]} />
-          </At>
-          <At at={1.0} className="grid grid-cols-[150px_1fr_1fr] items-start gap-x-5">
-            <span className="text-[19px] font-bold">Nutrition training</span>
-            <span className="text-[19px]">None formal</span>
-            <Stack at={1.2} parts={[{ n: 28, c: "#4f7a2b", l: "None or informal" }, { n: 4, c: "#b86e00", l: "A course" }]} />
-          </At>
-          <At at={1.6} className="text-[17px] leading-snug text-muted">
-            24 learned from social media, fitness or reading. A close match, a little older. Recruited through CMU, a research group and personal networks.
-          </At>
-          <At at={2.1} className="card grid gap-3 rounded-[22px] p-5">
-            <div className="flex items-center gap-4">
-              <span className="w-[130px] shrink-0 text-[18px] font-bold">A · control</span>
-              <Dots n={16} filled={16} color={A_C} at={2.2} />
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="w-[130px] shrink-0 text-[18px] font-bold text-red-2">B · self-explain</span>
-              <Dots n={21} filled={16} color={B_C} at={2.4} />
-            </div>
-            <p className="text-[16px] leading-snug text-muted">37 consented and started; 32 finished, 16 per version. 5 left, all in B (4 during the lessons, 1 before the pre-check). Groups started equal: pre-check 72% vs 69%, p = .47.</p>
-          </At>
-        </div>
-        <div className="grid content-start gap-4">
-          <div className="rounded-[22px] bg-night px-6 pb-5 pt-4 text-porcelain">
-            <p className="text-[16px] font-semibold text-porcelain/60">Every learner, about 45 minutes, online</p>
-            <div className="mt-3 grid gap-2">
-              {FLOW.map((f, i) => (
-                <div key={f} className="flex items-center gap-4">
-                  <motion.span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[16px] font-bold" animate={{ backgroundColor: dot === i ? "#e9b949" : "rgba(255,255,255,0.1)", color: dot === i ? "#24160f" : "#f4ecdd", scale: dot === i ? 1.12 : 1 }}>
-                    {i + 1}
-                  </motion.span>
-                  <span className={`text-[21px] ${i === 2 ? "font-bold text-[#e9b949]" : ""}`}>{f}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <At at={1.4} className="card rounded-[22px] px-6 py-4">
-            <p className="text-[14px] font-semibold text-muted">Assignment</p>
-            <p className="mt-1 text-[16px] leading-snug">Each new learner went to the version with fewer people (finished plus active), so the group depended on arrival time, not on who they were.</p>
-            <p className="mt-2 text-[14px] font-semibold text-muted">Measures</p>
-            <p className="mt-1 text-[16px] leading-snug">Pre/post gain on 9 auto-scored items, factual vs applied subscores, item 9 rated by two raters, every click and minute logged, a 6-item survey</p>
-            <p className="mt-2 text-[14px] font-semibold text-muted">Data check</p>
-            <p className="mt-1 text-[16px] leading-snug">No test item was skipped. 6 sessions were rushed or interrupted (module under 10 min, median test item under 6 s, or session over 4 h), 3 per group. We report all 32 and re-check without them.</p>
-          </At>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ───────────── 12 · Results ───────────── */
 
 function Dumbbell({ pre, post, color, at, lo = 60, hi = 90, fmt = (v: number) => String(v) }: { pre: number; post: number; color: string; at: number; lo?: number; hi?: number; fmt?: (v: number) => string }) {
   const run = useOn(at);
@@ -761,70 +558,30 @@ function Forest({ rows, min, max, at, unit = "pts", step = 10 }: { rows: FRow[];
   );
 }
 
-const RESULTS = [
-  { g: "A · read", n: 16, pre: 72, post: 83, gain: "+10", p: "p = .011", c: A_C },
-  { g: "B · self-explain", n: 16, pre: 69, post: 81, gain: "+12", p: "p = .030", c: B_C },
-  { g: "All", n: 32, pre: 70.5, post: 81.6, gain: "+11", p: "p < .001", c: "#4f7a2b" },
-];
-
-function S12() {
+function GoalBars({ pre, post, color, at }: { pre: number; post: number; color: string; at: number }) {
+  const run = useOn(at);
   return (
-    <div className={`relative h-full w-full ${pad}`}>
-      <Head k="Results, 32 finishers" title="Both groups improved. Writing did not add more." size={54} />
-      <div className="mt-7 grid grid-cols-[1fr_640px] gap-12">
-        <div>
-          <div className="grid grid-cols-[200px_1fr_80px_130px] gap-x-4 border-b border-line pb-2 text-[15px] font-semibold text-muted">
-            <span>Group</span>
-            <span>Pre → post, % correct (9 auto-scored items)</span>
-            <span>Gain</span>
-            <span>Within group</span>
-          </div>
-          {RESULTS.map((r, i) => (
-            <At key={r.g} at={0.3 + i * 0.5} x={-16} y={0} className={`grid grid-cols-[200px_1fr_80px_130px] items-center gap-x-4 py-4 ${i < 2 ? "border-b border-line/70" : ""}`}>
-              <span>
-                <span className="block text-[22px] font-bold" style={{ color: r.c }}>
-                  {r.g}
-                </span>
-                <span className="text-[15px] text-muted">n = {r.n}</span>
-              </span>
-              <Dumbbell pre={r.pre} post={r.post} color={r.c} at={0.5 + i * 0.5} lo={60} hi={90} fmt={(v) => (Number.isInteger(v) ? `${v}` : v.toFixed(1))} />
-              <span className="text-[24px] font-bold">{r.gain}</span>
-              <span className="w-fit rounded-full bg-ok-tint px-3 py-1 text-[17px] font-bold text-ok">{r.p}</span>
-            </At>
-          ))}
-          <At at={3.4} className="mt-5 rounded-[20px] bg-ok-tint px-5 py-3.5 text-[17px] leading-snug">
-            <b>Robust:</b> without the 6 rushed or interrupted sessions, the module gain holds (73% → 84%, p &lt; .001) and A vs B still shows no difference (p = .35).
-          </At>
-          <At at={3.8} className="mt-3 text-[16px] leading-snug text-muted">
-            Ratings 4.4–4.6 of 5 in both groups; no survey item differed. Mental effort A 4.1 vs B 3.6 (p = .10).
-          </At>
+    <div className="mt-2 grid gap-1 text-[13px] font-semibold">
+      {[
+        ["pre", pre, "rgba(46,27,18,.28)"],
+        ["post", post, color],
+      ].map(([l, v, c], j) => (
+        <div key={l as string} className="grid grid-cols-[34px_1fr] items-center gap-2">
+          <span className="opacity-60">{l}</span>
+          <span className="h-[10px] overflow-hidden rounded-full bg-white/50">
+            <motion.span className="block h-full rounded-full" style={{ background: c as string }} initial={false} animate={{ width: run ? `${v}%` : "0%" }} transition={{ duration: 0.9, delay: j * 0.25, ease: EASE }} />
+          </span>
         </div>
-        <At at={1.4} className="card rounded-[26px] px-6 py-5">
-          <p className="text-[19px] font-bold">Gain in points, with 95% confidence interval</p>
-          <p className="mt-1 text-[15px] text-muted">If the bar clears zero, the gain is real.</p>
-          <div className="mt-4">
-            <Forest
-              at={1.6}
-              min={-15}
-              max={25}
-              rows={[
-                { label: "A · read", est: 10.4, lo: 2.8, hi: 18.1, color: A_C },
-                { label: "B · self-explain", est: 11.8, lo: 1.3, hi: 22.3, color: B_C },
-                { label: "All 32", est: 11.1, lo: 5.0, hi: 17.2, color: "#4f7a2b" },
-                { label: "B − A", sub: "Welch p = .82", est: 1.4, lo: -11.1, hi: 13.9, color: "#76645a", strong: true, gapBefore: true },
-              ]}
-            />
-          </div>
-          <p className="mt-4 rounded-2xl bg-night px-4 py-3 text-[16px] leading-snug text-porcelain">
-            B − A crosses zero: no difference. The interval also rules out a benefit from writing larger than about 14 points. Groups started equal (p = .47).
-          </p>
-        </At>
-      </div>
+      ))}
     </div>
   );
 }
 
-/* ───────────── 13 · Where the gain came from ───────────── */
+const BYGOAL = [
+  { n: 1, name: "Know what food provides", pre: 53, post: 75, note: "Where the learning happened" },
+  { n: 2, name: "Choose and justify (Q1)", pre: 94, post: 69, note: "Post version of Q1 was harder; Q9 not scored" },
+  { n: 3, name: "Plan eating across a day", pre: 92, post: 97, note: "Already known; little room to grow" },
+];
 
 const TASKS = [
   { t: "Jamie's exam breakfast", a: 97 },
@@ -850,7 +607,7 @@ function S13() {
   return (
     <div className={`relative h-full w-full ${pad}`}>
       <Head k="Where the gain came from" title="Facts moved a lot. Applied items barely moved." size={52} />
-      <div className="mt-6 grid grid-cols-[460px_600px_1fr] gap-8">
+      <div className="mt-6 grid grid-cols-[440px_560px_1fr] gap-8">
         <div>
           <p className="text-[15px] font-semibold text-muted">Pre → post, % correct</p>
           {sub.map((r, i) => (
@@ -870,29 +627,25 @@ function S13() {
             <span className="mt-1 flex justify-between"><span>Which vitamins are stored</span><b>38 → 88%</b></span>
             <span className="flex justify-between"><span>Calories per gram</span><b>50 → 84%</b></span>
             <span className="flex justify-between text-red-2"><span>Foods with several roles</span><b>47 → 50%</b></span>
-            <span className="flex justify-between text-muted"><span>Q1 snack (post version harder)</span><b>94 → 69%</b></span>
           </At>
         </div>
-        <At at={1.2} className="card rounded-[26px] px-6 py-5">
-          <p className="text-[19px] font-bold">Did writing help? B − A, difference in gain</p>
-          <p className="mt-1 text-[15px] text-muted">All 32 learners, and again without the 6 rushed or interrupted sessions.</p>
-          <div className="mt-4">
-            <Forest
-              at={1.5}
-              min={-40}
-              max={30}
-              step={20}
-              rows={[
-                { label: "Factual", sub: "all 32", est: -4.2, lo: -35.2, hi: 26.8, color: "#76645a" },
-                { label: "Factual", sub: "26, cleaned", est: -10.3, lo: -38.0, hi: 17.5, color: "#a58a7c" },
-                { label: "Applied", sub: "all 32", est: 4.2, lo: -9.3, hi: 17.7, color: B_C, gapBefore: true },
-                { label: "Applied", sub: "26, cleaned", est: -2.6, lo: -15.4, hi: 10.3, color: "#e08a76" },
-              ]}
-            />
-          </div>
-          <p className="mt-4 rounded-2xl bg-night px-4 py-3 text-[16px] leading-snug text-porcelain">
-            On applied items B gained 4 points more, the direction we predicted, but the interval crosses zero (p = .53) and the edge turns to −3 without the flagged sessions. The data are <b>consistent with</b> a small benefit; they <b>do not show</b> one.
-          </p>
+        <At at={1.2} className="flex flex-col gap-3">
+          <p className="text-[19px] font-bold">Results by goal, all 32 learners</p>
+          {BYGOAL.map((g, i) => (
+            <At key={g.n} at={1.4 + i * 0.5} x={16} y={0} className="relative overflow-hidden rounded-[22px] px-5 py-4" style={{ background: GOAL_C[i].bg, color: GOAL_C[i].fg }}>
+              <div className="flex items-baseline justify-between">
+                <span className="text-[17px] font-bold">
+                  <span className="mr-2" style={{ color: GOAL_C[i].accent }}>Goal {g.n}</span>
+                  {g.name}
+                </span>
+                <span className="font-giant text-[34px] tabular-nums" style={{ color: GOAL_C[i].accent }}>
+                  {g.pre} → {g.post}%
+                </span>
+              </div>
+              <GoalBars pre={g.pre} post={g.post} color={GOAL_C[i].accent} at={1.7 + i * 0.5} />
+              <p className="mt-1 text-[16px] font-semibold">{g.note}</p>
+            </At>
+          ))}
         </At>
         <div>
           <p className="text-[17px] font-bold">How learning happened: Try-it right on the first try</p>
@@ -956,20 +709,17 @@ function S14() {
       next: "Ask for both the idea and the why",
     },
     {
-      h: "KLI: the gains were facts",
+      h: "The gains were in goal 1, mostly facts",
       body: (
         <div className="grid gap-2 text-[17px]">
-          <div className="grid grid-cols-[130px_1fr_50px] items-center gap-2">
-            <span>Facts, pre</span>
-            <GrowBar value={51} color="color-mix(in srgb, var(--ink) 40%, transparent)" run={r16} height={16} />
-            <b>51%</b>
-          </div>
-          <div className="grid grid-cols-[130px_1fr_50px] items-center gap-2">
-            <span>Applied, pre</span>
-            <GrowBar value={80} color="var(--ink)" run={r16} delay={0.1} height={16} />
-            <b>80%</b>
-          </div>
-          <p>Self-explanation helps with principles; our gains came from facts, and applied items had little room.</p>
+          {BYGOAL.map((g, i) => (
+            <div key={g.n} className="grid grid-cols-[120px_1fr_50px] items-center gap-2">
+              <span>Goal {g.n}, pre</span>
+              <GrowBar value={g.pre} color={GOAL_C[i].accent} run={r16} delay={i * 0.1} height={14} />
+              <b>{g.pre}%</b>
+            </div>
+          ))}
+          <p className="text-[15.5px]">Goals 2 and 3 started high or weren&rsquo;t fully measured, where self-explanation should help most.</p>
         </div>
       ),
       next: "Harder transfer items",
@@ -1032,10 +782,13 @@ function S15() {
   return (
     <div className="relative h-full w-full overflow-hidden" style={{ background: IDEA[4].bg, color: IDEA[4].fg }}>
       <div className="grain absolute inset-0 opacity-40" />
-      <div className="absolute left-[96px] top-[150px]">
-        <h2 className="font-giant text-[190px]">Thank you</h2>
-        <p className="mt-8 max-w-[680px] text-[34px] leading-snug text-[#f4e7d3]/85">Scan to try the module. We&rsquo;re happy to take questions.</p>
-        <p className="mt-12 text-[24px] text-[#f4e7d3]/60">Lexuan Pan and Ruilin Wu</p>
+      <div className="absolute left-[96px] top-[110px]">
+        <motion.p className="max-w-[760px] text-[34px] font-bold leading-[1.2]" initial={still ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6 }}>
+          The module worked for both groups; writing an explanation did not add more, <span className="text-[#f1d98f]">yet</span>.
+        </motion.p>
+        <h2 className="font-giant mt-6 text-[170px]">Thank you</h2>
+        <p className="mt-4 max-w-[680px] text-[28px] leading-snug text-[#f4e7d3]/85">Scan to try the module. We&rsquo;re happy to take questions.</p>
+        <p className="mt-8 text-[24px] text-[#f4e7d3]/60">Lexuan Pan and Ruilin Wu</p>
       </div>
       <motion.div className="absolute right-[90px] top-[170px] w-[380px] rounded-[36px] bg-porcelain p-8 text-ink" initial={still ? false : { opacity: 0, rotate: 4, y: 30 }} animate={{ opacity: 1, rotate: -2, y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
         <div className="aspect-square w-full" dangerouslySetInnerHTML={{ __html: svg }} />
@@ -1048,7 +801,677 @@ function S15() {
   );
 }
 
-export const SLIDE_VIEWS: ((p: SlideProps) => React.ReactNode)[] = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15];
+/* ───────────── 3 · Three learning goals (ABCD) ───────────── */
+
+type KcType = "fact" | "concept" | "principle" | "skill";
+const KT: Record<KcType, string> = { fact: "#76645a", concept: "#b86e00", principle: "#4f7a2b", skill: "#8f1d3a" };
+const GOAL_C = [
+  { bg: "#efe2cb", fg: "#2e1b12", accent: "#c8402a" },
+  { bg: "#f1d98f", fg: "#2e1b12", accent: "#8f1d3a" },
+  { bg: "#cfd9b6", fg: "#24301a", accent: "#4f7a2b" },
+];
+const GOAL3 = [
+  {
+    name: "Know what food provides",
+    bloom: "Understand, Apply",
+    kcs: [["Energy per gram", "fact"], ["Foods with several roles", "concept"], ["What the body stores", "fact"], ["Same calories, different nutrients", "concept"], ["Fat types", "fact"]] as [string, KcType][],
+    lessons: "1, 3, 4",
+    items: "Q2, Q3, Q5, Q7, Q8",
+    tries: ["Read an energy label", "Pack the buckets", "Size three servings", "Riley's lunch"],
+  },
+  {
+    name: "Choose and justify a meal",
+    bloom: "Apply, Evaluate",
+    kcs: [["Digestion speed", "principle"], ["Explaining a choice", "skill"]] as [string, KcType][],
+    lessons: "2",
+    items: "Q1, Q9",
+    tries: ["Jamie's exam breakfast", "Which one lasts?"],
+  },
+  {
+    name: "Plan eating across a day",
+    bloom: "Apply, Create",
+    kcs: [["Spread protein", "principle"], ["Timing for what comes next", "principle"], ["Water through the day", "skill"]] as [string, KcType][],
+    lessons: "3, 5",
+    items: "Q4, Q6, Q10",
+    tries: ["Alex's protein", "Maya's practice day", "Plan Jamie's whole day", "Help Lee"],
+  },
+];
+const ABCD = { a: "#2a6fbf", c: "#7a4fb0", b: "#c8402a", d: "#3f7a2a" };
+
+function Mark({ k, on, children }: { k: keyof typeof ABCD; on: boolean; children: React.ReactNode }) {
+  return (
+    <motion.span className="rounded-md px-1 [box-decoration-break:clone]" initial={false} animate={{ backgroundColor: on ? `${ABCD[k]}26` : "rgba(0,0,0,0)", boxShadow: on ? `inset 0 -3px 0 ${ABCD[k]}` : "inset 0 0px 0 rgba(0,0,0,0)" }} transition={{ duration: 0.4 }}>
+      {children}
+    </motion.span>
+  );
+}
+
+function S3() {
+  const n = useCount(1300, 2.6);
+  const still = n === 9999;
+  const k = still ? 4 : n === 0 ? 0 : ((n - 1) % 7) + 1; // 1 A, 2 C, 3 B, 4 D, hold, then replay
+  const show = (x: number) => still || k >= x;
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <p className="text-[21px] font-semibold text-red-2">Learning goals, in ABCD form</p>
+      <h2 className="font-display mt-2 text-[44px] font-bold leading-[1.1]">
+        By the end of the unit, <Mark k="a" on={show(1)}>college students with no formal nutrition training</Mark> will be able to …
+      </h2>
+      <div className="mt-7 grid grid-cols-3 gap-5">
+        {GOAL3.map((g, i) => (
+          <At key={g.name} at={0.4 + i * 0.4} className="flex flex-col">
+            <motion.div className="relative flex min-h-[290px] flex-col rounded-[26px] px-6 pb-5 pt-5" style={{ background: GOAL_C[i].bg, color: GOAL_C[i].fg }} whileHover={{ y: -4 }} animate={i === 1 && show(1) ? { boxShadow: "0 0 0 3px #2e1b12, 0 24px 40px -28px rgba(46,27,18,.6)" } : { boxShadow: "0 18px 36px -28px rgba(46,27,18,.5)" }}>
+              <div className="flex items-baseline gap-3">
+                <span className="font-giant text-[64px] leading-none" style={{ color: GOAL_C[i].accent }}>
+                  {i + 1}
+                </span>
+                <span className="text-[24px] font-bold leading-tight">{g.name}</span>
+              </div>
+              <p className="mt-3 text-[20.5px] leading-[1.45]">
+                {i === 0 && (
+                  <>
+                    Given a food, a nutrition label or two foods with the same calories, <b>identify</b> what each provides: its nutrient roles, energy at 4 / 4 / 9 kcal per gram, stored vs daily vitamins, and fat type.
+                  </>
+                )}
+                {i === 1 && (
+                  <>
+                    <Mark k="c" on={show(2)}>Given a situation that needs steady energy, such as a 3-hour class,</Mark> <Mark k="b" on={show(3)}><b>choose</b> the meal that lasts longer and <b>justify</b> it in one sentence</Mark>: <Mark k="d" on={show(4)}>food → nutrient role → effect.</Mark>
+                  </>
+                )}
+                {i === 2 && (
+                  <>
+                    Given a day&rsquo;s schedule of classes and activity, <b>plan</b> when to eat, how to spread protein and when to drink, so energy supports what comes next.
+                  </>
+                )}
+              </p>
+            </motion.div>
+            <At at={1.6 + i * 0.25} className="mt-3 grid gap-1.5 px-1 text-[14.5px]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-full bg-night px-2.5 py-0.5 font-semibold text-porcelain">Bloom: {g.bloom}</span>
+                <span className="rounded-full bg-ink/[0.07] px-2.5 py-0.5">{g.lessons.length > 1 ? "Lessons" : "Lesson"} {g.lessons}</span>
+                <span className="rounded-full bg-ink/[0.07] px-2.5 py-0.5">Items {g.items}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {g.kcs.map(([kc, t]) => (
+                  <span key={kc} className="rounded-full bg-tray px-2.5 py-0.5" style={{ boxShadow: `inset 0 0 0 1.5px ${KT[t]}55` }}>
+                    {kc} <span className="font-semibold" style={{ color: KT[t] }}>{t}</span>
+                  </span>
+                ))}
+              </div>
+            </At>
+          </At>
+        ))}
+      </div>
+      <At at={2.4} className="absolute bottom-[86px] left-[80px] right-[80px] flex items-center gap-5 text-[16px]">
+        <span className="flex shrink-0 gap-2">
+          {(
+            [
+              ["a", "Audience"],
+              ["c", "Condition"],
+              ["b", "Behavior"],
+              ["d", "Degree"],
+            ] as [keyof typeof ABCD, string][]
+          ).map(([key, l], j) => (
+            <motion.span key={key} className="rounded-full px-3 py-1 font-semibold text-white" style={{ background: ABCD[key] }} animate={{ scale: !still && k === j + 1 ? 1.12 : 1 }}>
+              {l}
+            </motion.span>
+          ))}
+        </span>
+        <span className="text-muted">
+          <b className="text-ink">Degree:</b> correct on the matched post-check items; for Q9, an explanation that names the food, its role and why it helps.
+        </span>
+      </At>
+    </div>
+  );
+}
+
+/* ───────────── 6 · Backward design: goal 2 end to end ───────────── */
+
+const Q1_OPTS = [
+  { id: "soda", l: "A can of cola" },
+  { id: "saltines", l: "White crackers" },
+  { id: "toast-egg", l: "Whole-grain toast + egg", ok: true },
+  { id: "gummies", l: "Sports gummies" },
+];
+
+function S6() {
+  const pick = useOn(3.4);
+  const t = useSeconds({ loop: 9, stillAt: 8 });
+  const answer = "Peanut butter adds fat and protein, so the roll digests slower and lasts through class.";
+  const typed = answer.slice(0, Math.floor(answer.length * prog(t, 3.6, 7)));
+  const cols = [
+    { n: 1, h: "Desired results", sub: "What learners can do" },
+    { n: 2, h: "Evidence", sub: "How we'll know" },
+    { n: 3, h: "Learning plan", sub: "How they'll get there" },
+  ];
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Backward design, traced for goal 2" title="We wrote the test before the lesson" size={54} />
+      <div className="mt-7 grid grid-cols-[1fr_64px_1fr_64px_1fr] items-stretch">
+        {cols.map((c, i) => (
+          <div key={c.h} className="contents">
+            <At at={0.4 + i * 1.3} y={20} className="flex flex-col">
+              <div className="mb-3 flex items-center gap-3">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-red text-[17px] font-bold text-white">{c.n}</span>
+                <span>
+                  <span className="block text-[23px] font-bold leading-tight">{c.h}</span>
+                  <span className="block text-[15px] text-muted">{c.sub}</span>
+                </span>
+              </div>
+              <div className="card flex flex-1 flex-col gap-3 rounded-[24px] p-5">
+                {i === 0 && (
+                  <>
+                    <div className="rounded-2xl px-4 py-3" style={{ background: GOAL_C[1].bg }}>
+                      <p className="text-[15px] font-bold text-[#8f1d3a]">Goal 2 · Choose and justify a meal</p>
+                      <p className="mt-1 text-[18px] leading-snug">Given a situation that needs steady energy, choose the meal that lasts longer and justify it in one sentence.</p>
+                    </div>
+                    <p className="text-[14px] font-semibold text-muted">Knowledge components</p>
+                    {GOAL3[1].kcs.map(([kc, ty]) => (
+                      <div key={kc} className="flex items-center justify-between rounded-xl bg-cream-2/70 px-3.5 py-2.5 text-[18px]">
+                        {kc}
+                        <span className="text-[14px] font-semibold" style={{ color: KT[ty] }}>
+                          {ty}
+                        </span>
+                      </div>
+                    ))}
+                  </>
+                )}
+                {i === 1 && (
+                  <>
+                    <p className="text-[16px] font-bold">Q1 · A 2-hour lab starts in 30 minutes. Which snack gives the steadiest energy?</p>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {Q1_OPTS.map((o, j) => (
+                        <motion.div key={o.id} className="flex flex-col items-center rounded-xl px-1 py-1.5 text-center" animate={{ backgroundColor: pick && o.ok ? "#e4efd9" : "#f5ecdc", scale: pick && o.ok ? 1.06 : 1, opacity: pick && !o.ok ? 0.5 : 1 }} transition={{ delay: j * 0.05 }}>
+                          <img src={`/food/${o.id}.webp`} alt="" className="illus h-12 w-12 object-contain" />
+                          <span className="text-[11.5px] font-semibold leading-tight">{o.l}</span>
+                        </motion.div>
+                      ))}
+                    </div>
+                    <p className="mt-1 text-[16px] font-bold">Q9 · Riley eats a plain white roll before a 3-hour class. In one sentence, why could peanut butter help?</p>
+                    <div className="min-h-[62px] rounded-xl bg-tray px-3 py-2 text-[15px] leading-snug" style={{ boxShadow: "inset 0 0 0 1px rgba(36,22,15,.12)" }}>
+                      {typed}
+                      <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-[2px] animate-pulse bg-ink" />
+                    </div>
+                  </>
+                )}
+                {i === 2 && (
+                  <>
+                    <div className="flex items-center gap-3 rounded-2xl bg-cream-2/70 p-3">
+                      <img src="/food/oatmeal.webp" alt="" className="illus h-14 w-14 object-contain" />
+                      <span>
+                        <span className="block text-[17px] font-bold">Try-it: Jamie&rsquo;s exam breakfast</span>
+                        <span className="block text-[14px] text-muted">Build a breakfast that lasts a 3-hour exam</span>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 rounded-2xl bg-cream-2/70 p-3">
+                      <span className="flex">
+                        <img src="/food/orange.webp" alt="" className="illus h-12 w-12 object-contain" />
+                        <img src="/food/orange-juice.webp" alt="" className="illus -ml-3 h-12 w-12 object-contain" />
+                      </span>
+                      <span>
+                        <span className="block text-[17px] font-bold">Try-it: Which one lasts?</span>
+                        <span className="block text-[14px] text-muted">Compare two foods and pick the steadier one</span>
+                      </span>
+                    </div>
+                    <div className="mt-auto rounded-2xl px-4 py-3" style={{ background: GOAL_C[1].bg }}>
+                      <p className="text-[14px] font-semibold text-[#8f1d3a]">Taught in</p>
+                      <p className="text-[20px] font-bold">Lesson 2 · What makes a meal last</p>
+                    </div>
+                  </>
+                )}
+              </div>
+            </At>
+            {i < 2 && (
+              <div className="grid place-items-center">
+                <motion.svg width="52" height="30" viewBox="0 0 52 30" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.2 + i * 1.3 }}>
+                  <path d="M2 15 H44 M34 5 L46 15 L34 25" stroke="#c8402a" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </motion.svg>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <At at={4.4} className="absolute bottom-[86px] left-[80px] right-[80px] flex items-center justify-between text-[17px]">
+        <span className="flex items-center gap-2 font-semibold">
+          {["3 goals", "10 KCs", "10 test items", "10 Try-it tasks", "5 lessons"].map((x, j) => (
+            <span key={x} className="flex items-center gap-2">
+              <span className="rounded-full bg-ink/[0.07] px-3 py-1">{x}</span>
+              {j < 4 && <span className="text-muted">→</span>}
+            </span>
+          ))}
+        </span>
+        <span className="text-[15px] text-muted">Wiggins &amp; McTighe, Understanding by Design, 2005</span>
+      </At>
+    </div>
+  );
+}
+
+/* ───────────── 7 · The module: five lessons ───────────── */
+
+const LESSON_ART = [["milk"], ["oatmeal"], ["salmon", "orange"], ["almonds", "chocolate"], ["sandwich"]];
+const LESSON_GOALS = [[1], [2], [1, 3], [1], [3]];
+const LOOP = ["Learn slides", "Try-it practice, 2 tries", "Feedback that explains why"];
+
+function SModule() {
+  const n = useCount(900, 2.2);
+  const still = n === 9999;
+  const lesson = still ? -1 : Math.floor(Math.max(0, n - 1) / 3) % 5;
+  const stepI = still ? -1 : Math.max(0, n - 1) % 3;
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="The module" title="One 30-minute unit, five lessons, three goals" size={54} />
+      <div className="mt-8 grid grid-cols-5 gap-4">
+        {IDEA.map((s, i) => (
+          <motion.div key={s.n} className="relative flex h-[430px] flex-col overflow-hidden rounded-[26px] px-5 pb-5 pt-5" style={{ background: s.bg, color: s.fg }} initial={{ y: 60, opacity: 0 }} animate={{ y: lesson === i ? -10 : 0, opacity: 1, boxShadow: lesson === i ? "0 26px 44px -26px rgba(46,27,18,.7)" : "0 14px 30px -26px rgba(46,27,18,.5)" }} transition={{ y: { type: "spring", stiffness: 200, damping: 20, delay: lesson === -1 ? 0.2 + i * 0.12 : 0 }, opacity: { delay: 0.2 + i * 0.12 } }}>
+            <div className="grain absolute inset-0 opacity-40" />
+            <p className="relative text-[15px] font-semibold" style={{ color: s.accent }}>
+              Lesson {s.n}
+            </p>
+            <p className="relative mt-1 text-[25px] font-bold leading-[1.1]">{s.title}</p>
+            <div className="relative mt-2 flex flex-1 items-center justify-center">
+              {LESSON_ART[i].map((a, j) => (
+                <motion.img key={a} src={`/food/${a}.webp`} alt="" className="illus h-[120px] w-[120px] object-contain" style={{ marginLeft: j ? -24 : 0 }} animate={{ y: lesson === i ? [0, -8, 0] : 0, rotate: lesson === i ? [0, -4, 0] : 0 }} transition={{ duration: 1.2, repeat: lesson === i ? Infinity : 0 }} />
+              ))}
+            </div>
+            <div className="relative flex flex-wrap gap-1.5">
+              {LESSON_GOALS[i].map((g) => (
+                <span key={g} className="rounded-full px-2.5 py-1 text-[14px] font-bold" style={{ background: GOAL_C[g - 1].bg, color: GOAL_C[g - 1].fg, boxShadow: "inset 0 0 0 1.5px rgba(46,27,18,.25)" }}>
+                  Goal {g}
+                </span>
+              ))}
+            </div>
+            <div className="relative mt-3 flex gap-1">
+              {LOOP.map((l, j) => (
+                <motion.span key={l} className="h-1.5 flex-1 rounded-full" animate={{ backgroundColor: lesson === i && stepI >= j ? s.accent : "rgba(46,27,18,.15)" }} />
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+      <At at={1.4} className="mt-8 flex items-center gap-4">
+        <span className="text-[18px] font-semibold text-muted">Every lesson runs the same loop</span>
+        {LOOP.map((l, j) => (
+          <span key={l} className="flex items-center gap-4">
+            <motion.span className="rounded-full px-5 py-2 text-[19px] font-semibold" animate={{ backgroundColor: stepI === j ? "#24160f" : "rgba(36,22,15,0.07)", color: stepI === j ? "#f4ecdd" : "#24160f", scale: stepI === j ? 1.06 : 1 }}>
+              {l}
+            </motion.span>
+            {j < 2 && <span className="text-[22px] text-muted">→</span>}
+          </span>
+        ))}
+        <motion.span className="text-[24px] text-red" animate={{ rotate: still ? 0 : 360 }} transition={{ duration: 2.7, repeat: Infinity, ease: "linear" }}>
+          ↻
+        </motion.span>
+      </At>
+    </div>
+  );
+}
+
+/* ───────────── 12 · Study flow ───────────── */
+
+const STEPS_FLOW = [
+  { t: "Consent", s: "and two background questions", art: "/art/jamie-focused.webp" },
+  { t: "Pre-check", s: "10 items", art: "" },
+  { t: "Module", s: "version A or B", art: "" },
+  { t: "Post-check", s: "10 matched items", art: "" },
+  { t: "Survey", s: "6 ratings and a comment", art: "" },
+];
+
+function SFlow() {
+  const n = useCount(1100, 0.6);
+  const still = n === 9999;
+  const at = still ? 4 : Math.min(4, Math.max(0, n - 1));
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Study flow" title="Every learner followed the same path, online, in about 45 minutes" size={50} />
+      <div className="relative mt-14">
+        <div className="absolute left-[8%] right-[8%] top-[64px] h-[6px] rounded-full bg-ink/10" />
+        <motion.div className="absolute left-[8%] top-[64px] h-[6px] rounded-full bg-red" initial={false} animate={{ width: `${(at / 4) * 84}%` }} transition={{ duration: 0.9, ease: EASE }} />
+        <div className="relative grid grid-cols-5 gap-4">
+          {STEPS_FLOW.map((s, i) => {
+            const on = at >= i;
+            return (
+              <div key={s.t} className="flex flex-col items-center text-center">
+                <motion.div className="grid h-[134px] w-[134px] place-items-center rounded-full text-[44px] font-bold" animate={{ backgroundColor: i === 2 ? (on ? "#24160f" : "#ebdfc8") : on ? "#c8402a" : "#ebdfc8", color: on ? "#ffffff" : "#76645a", scale: !still && at === i ? 1.08 : 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
+                  {i + 1}
+                </motion.div>
+                <p className="mt-5 text-[30px] font-bold">{s.t}</p>
+                <p className="text-[19px] text-muted">{s.s}</p>
+                {i === 2 && (
+                  <motion.div className="mt-4 flex gap-2" initial={false} animate={{ opacity: on ? 1 : 0.2, y: on ? 0 : 8 }}>
+                    <span className="rounded-full px-3 py-1 text-[16px] font-bold text-white" style={{ background: A_C }}>
+                      A · read
+                    </span>
+                    <span className="rounded-full px-3 py-1 text-[16px] font-bold text-white" style={{ background: B_C }}>
+                      B · write
+                    </span>
+                  </motion.div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <At at={5.4} className="card absolute bottom-[96px] left-[80px] right-[80px] rounded-[22px] px-7 py-5">
+        <p className="text-[16px] font-semibold text-muted">Measures</p>
+        <p className="mt-1 text-[22px] leading-snug">
+          Pre → post gain on the 9 auto-scored items · factual and applied subscores · every click and minute in the logs · a 6-item survey
+        </p>
+      </At>
+    </div>
+  );
+}
+
+/* ───────────── 13 · Participants ───────────── */
+
+function HBar({ parts, at, total }: { parts: { n: number; c: string; l: string; hollow?: boolean }[]; at: number; total: number }) {
+  const on = useOn(at);
+  return (
+    <div className="flex h-[34px] gap-[3px]" style={{ width: `${(parts.reduce((a, p) => a + p.n, 0) / total) * 100}%` }}>
+      {parts.map((p, i) => (
+        <motion.span key={p.l} className="grid place-items-center overflow-hidden rounded-[7px] text-[14px] font-bold" style={p.hollow ? { boxShadow: `inset 0 0 0 2px ${p.c}`, color: p.c } : { background: p.c, color: "#fff" }} initial={false} animate={{ flexGrow: on ? p.n : 0.001, opacity: on ? 1 : 0 }} transition={{ delay: i * 0.12, duration: 0.7, ease: EASE }}>
+          {p.n > 0 ? p.n : ""}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+const BG_C = ["#a58a7c", "#7a5e52", "#4f7a2b"];
+const ED_C = ["#8f1d3a", "#3b1f14", "#a58a7c"];
+
+function Assign() {
+  const n = useCount(1200, 0.8);
+  const still = n === 9999;
+  const s = still ? 3 : Math.max(0, n - 1) % 4;
+  const a = s >= 3 ? 16 : 15;
+  const who = ["p-maya", "p-alex", "p-lee", "p-sam"][still ? 0 : Math.floor(Math.max(0, n - 1) / 4) % 4];
+  return (
+    <div className="card flex h-full flex-col rounded-[26px] p-6">
+      <p className="text-[20px] font-bold">Balanced assignment</p>
+      <div className="mt-5 grid gap-4">
+        {["A learner arrives", "The site counts people in each version (finished plus active)", "The learner goes to the version with fewer"].map((x, i) => (
+          <motion.div key={x} className="flex items-start gap-3" animate={{ opacity: s >= i ? 1 : 0.3 }}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-bold text-porcelain">{i + 1}</span>
+            <span className="text-[17px] leading-snug">{x}</span>
+          </motion.div>
+        ))}
+      </div>
+      <div className="relative mt-5 flex h-[76px] items-center justify-center">
+        <AnimatePresence mode="popLayout">
+          <motion.img key={who} src={`/art/${who}.webp`} alt="" className="illus h-[68px] w-[68px] rounded-full bg-cream-2 object-cover object-top ring-4 ring-white" initial={{ opacity: 0, y: -24, scale: 0.8 }} animate={{ opacity: 1, x: !still && s >= 2 ? -160 : 0, y: !still && s >= 2 ? 56 : 0, scale: !still && s >= 2 ? 0.5 : 1 }} exit={{ opacity: 0, scale: 0.3 }} transition={{ type: "spring", stiffness: 170, damping: 19 }} />
+        </AnimatePresence>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { v: "A", c: A_C, k: a },
+          { v: "B", c: B_C, k: 16 },
+        ].map((g) => (
+          <motion.div key={g.v} className="rounded-2xl px-3 py-3 text-center" animate={{ backgroundColor: s >= 2 && g.v === "A" ? "#dfe9f6" : "#f5ecdc", scale: s === 2 && g.v === "A" ? 1.05 : 1 }}>
+            <p className="text-[15px] font-bold" style={{ color: g.c }}>
+              Version {g.v}
+            </p>
+            <p className="font-giant text-[44px]" style={{ color: g.c }}>
+              {s >= 1 ? g.k : "–"}
+            </p>
+          </motion.div>
+        ))}
+      </div>
+      <p className="mt-4 text-[16px] font-semibold leading-snug">The group depended on arrival time, not on who the learner was.</p>
+    </div>
+  );
+}
+
+function SPeople() {
+  const rows = [
+    { l: "Started → finished", a: [{ n: 16, c: A_C, l: "finished" }], b: [{ n: 16, c: B_C, l: "finished" }, { n: 5, c: B_C, l: "left", hollow: true }], note: ["16 → 16", "21 → 16 (4 left during lessons, 1 before the pre-check)"], total: 21 },
+    { l: "Nutrition background", a: [{ n: 2, c: BG_C[0], l: "none" }, { n: 12, c: BG_C[1], l: "informal" }, { n: 2, c: BG_C[2], l: "a course" }], b: [{ n: 2, c: BG_C[0], l: "none" }, { n: 12, c: BG_C[1], l: "informal" }, { n: 2, c: BG_C[2], l: "a course" }], note: ["none 2 · informal 12 · course 2", "the same"], total: 16 },
+    { l: "Education", a: [{ n: 7, c: ED_C[0], l: "undergrad" }, { n: 8, c: ED_C[1], l: "graduate" }, { n: 1, c: ED_C[2], l: "other" }], b: [{ n: 11, c: ED_C[0], l: "undergrad" }, { n: 5, c: ED_C[1], l: "graduate" }], note: ["undergrad 7 · grad 8 · other 1", "undergrad 11 · grad 5"], total: 16 },
+  ];
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Participants" title="The two groups started out alike" size={54} />
+      <div className="mt-7 grid grid-cols-[400px_1fr] gap-10">
+        <At at={0.3}>
+          <Assign />
+        </At>
+        <div>
+          <div className="grid grid-cols-[210px_1fr_1fr] gap-x-6 border-b border-line pb-2 text-[18px] font-bold">
+            <span />
+            <span style={{ color: A_C }}>A · read</span>
+            <span style={{ color: B_C }}>B · self-explain</span>
+          </div>
+          {rows.map((r, i) => (
+            <At key={r.l} at={0.8 + i * 0.5} x={-14} y={0} className="grid grid-cols-[210px_1fr_1fr] items-center gap-x-6 border-b border-line/70 py-4">
+              <span className="text-[19px] font-semibold">{r.l}</span>
+              <div>
+                <HBar parts={r.a} at={1.0 + i * 0.5} total={r.total} />
+                <p className="mt-1 text-[14px] text-muted">{r.note[0]}</p>
+              </div>
+              <div>
+                <HBar parts={r.b} at={1.1 + i * 0.5} total={r.total} />
+                <p className="mt-1 text-[14px] text-muted">{r.note[1]}</p>
+              </div>
+            </At>
+          ))}
+          <At at={2.6} className="grid grid-cols-[210px_1fr_1fr] items-center gap-x-6 py-4">
+            <span className="text-[19px] font-semibold">Pre-check</span>
+            <span className="font-giant text-[52px]" style={{ color: A_C }}>
+              <CountUp to={72} delay={2.7} suffix="%" />
+            </span>
+            <span className="flex items-baseline gap-4">
+              <span className="font-giant text-[52px]" style={{ color: B_C }}>
+                <CountUp to={69} delay={2.8} suffix="%" />
+              </span>
+              <span className="rounded-full bg-ok-tint px-3 py-1 text-[16px] font-bold text-ok">p = .47, equal</span>
+            </span>
+          </At>
+        </div>
+      </div>
+      <At at={3.2} className="absolute bottom-[86px] left-[80px] right-[80px] text-[16px] text-muted">
+        Close to our target learners: college students without formal nutrition training; ours skew a little older (13 of 32 graduate students).
+      </At>
+    </div>
+  );
+}
+
+/* ───────────── 14 · Results: per-learner pre/post ───────────── */
+
+const IND = {
+  A: [[5, 7], [6, 9], [8, 8], [8, 8], [6, 6], [6, 7], [6, 7], [9, 9], [5, 8], [7, 8], [6, 7], [6, 4], [7, 9], [7, 9], [5, 5], [7, 8]],
+  B: [[6, 6], [7, 8], [5, 7], [8, 9], [6, 8], [7, 7], [6, 5], [5, 8], [7, 7], [7, 6], [7, 6], [4, 9], [8, 8], [5, 8], [4, 7], [7, 7]],
+};
+
+function SlopePanel({ g, at, color, mean, label, hl }: { g: "A" | "B"; at: number; color: string; mean: [number, number]; label: string; hl?: number }) {
+  const run = useOn(at);
+  const W = 380;
+  const H = 400;
+  const x0 = 70;
+  const x1 = 310;
+  const y = (p: number) => 20 + (1 - (p - 40) / 60) * (H - 70);
+  const seen: Record<string, number> = {};
+  const lines = IND[g].map(([a, b]) => {
+    const key = `${a}-${b}`;
+    seen[key] = (seen[key] ?? 0) + 1;
+    const j = (seen[key] - 1) * 3.2 - (seen[key] > 1 ? 1.6 : 0);
+    return { a: (a / 9) * 100, b: (b / 9) * 100, j, up: b > a, down: b < a };
+  });
+  return (
+    <div>
+      <p className="text-center text-[21px] font-bold" style={{ color }}>
+        {label}
+      </p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
+        {[40, 60, 80, 100].map((p) => (
+          <g key={p}>
+            <line x1={44} x2={W - 30} y1={y(p)} y2={y(p)} stroke="#e2d3b9" />
+            <text x={38} y={y(p) + 5} textAnchor="end" fontSize="14" fill="#76645a">
+              {p}%
+            </text>
+          </g>
+        ))}
+        {lines.map((l, i) => (
+          <motion.line key={i} x1={x0} x2={x1} y1={y(l.a) + l.j} stroke={color} strokeWidth={hl === i ? 5 : l.down ? 2 : 1.7} strokeDasharray={l.down ? "5 4" : undefined} initial={false} animate={{ y2: run ? y(l.b) + l.j : y(l.a) + l.j, opacity: run ? (hl === undefined ? 0.36 : hl === i ? 1 : 0.18) : 0 }} transition={{ duration: 0.9, delay: run ? i * 0.04 : 0, ease: EASE }} />
+        ))}
+        {lines.map((l, i) => (
+          <motion.circle key={`d${i}`} cx={x1} r={3.4} fill={color} initial={false} animate={{ cy: run ? y(l.b) + l.j : y(l.a) + l.j, opacity: run ? 0.5 : 0 }} transition={{ duration: 0.9, delay: run ? i * 0.04 : 0, ease: EASE }} />
+        ))}
+        <motion.line x1={x0} x2={x1} y1={y(mean[0])} initial={false} animate={{ y2: run ? y(mean[1]) : y(mean[0]), opacity: run ? 1 : 0 }} transition={{ duration: 1, delay: run ? 0.9 : 0, ease: EASE }} stroke={color} strokeWidth={7} strokeLinecap="round" />
+        <motion.g initial={false} animate={{ opacity: run ? 1 : 0 }} transition={{ delay: run ? 1.7 : 0 }}>
+          <circle cx={x0} cy={y(mean[0])} r={8} fill={color} stroke="#f4ecdd" strokeWidth={3} />
+          <circle cx={x1} cy={y(mean[1])} r={8} fill={color} stroke="#f4ecdd" strokeWidth={3} />
+          <text x={x0 - 14} y={y(mean[0]) + 6} textAnchor="end" fontSize="21" fontWeight="800" fill={color}>
+            {mean[0]}%
+          </text>
+          <text x={x1 + 14} y={y(mean[1]) + 6} fontSize="21" fontWeight="800" fill={color}>
+            {mean[1]}%
+          </text>
+        </motion.g>
+        <text x={x0} y={H - 14} textAnchor="middle" fontSize="16" fill="#76645a">
+          pre-check
+        </text>
+        <text x={x1} y={H - 14} textAnchor="middle" fontSize="16" fill="#76645a">
+          post-check
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+function SResults() {
+  return (
+    <div className={`relative h-full w-full ${pad} pt-[52px]`}>
+      <Head k="Results, 32 finishers" title="Both groups improved significantly. Writing did not add more." size={48} />
+      <div className="mt-4 grid grid-cols-[1fr_1fr_430px] gap-8">
+        {(
+          [
+            ["A", A_C, [72, 83], "A · read the expert", "72% → 83%", "+10 pts, p = .011"],
+            ["B", B_C, [69, 81], "B · write, then compare", "69% → 81%", "+12 pts, p = .030"],
+          ] as ["A" | "B", string, [number, number], string, string, string][]
+        ).map(([g, c, m, l, a, b], i) => (
+          <At key={g} at={0.3 + i * 0.4}>
+            <SlopePanel g={g} at={0.6 + i * 0.5} color={c} mean={m} label={l} />
+            <p className="font-giant text-center text-[46px]" style={{ color: c }}>
+              {a}
+            </p>
+            <p className="text-center text-[20px] font-bold">{b}</p>
+          </At>
+        ))}
+        <div className="grid content-start gap-3 pt-2">
+          <At at={2.6} x={20} y={0} className="rounded-[22px] bg-night px-5 py-4 text-porcelain">
+            <p className="text-[15px] font-semibold text-porcelain/60">All 32 learners</p>
+            <p className="font-giant text-[38px]">70% → 82%</p>
+            <p className="text-[17px]">+11 pts, p &lt; .001</p>
+          </At>
+          <At at={3.4} x={20} y={0} className="card rounded-[22px] px-5 py-4">
+            <p className="text-[15px] font-semibold text-muted">A vs B</p>
+            <p className="text-[26px] font-bold">No difference, p = .82</p>
+            <p className="text-[16px] leading-snug">B − A = +1.4 pts, 95% CI −11 to +14</p>
+          </At>
+          <At at={4.2} x={20} y={0} className="card rounded-[22px] px-5 py-4">
+            <p className="text-[15px] font-semibold text-muted">Groups started equal</p>
+            <p className="text-[26px] font-bold">72% vs 69%, p = .47</p>
+          </At>
+          <At at={5.0} className="grid gap-2 px-1 text-[15px] leading-snug text-muted">
+            <p>
+              <b className="text-ink">Robust:</b> without the 6 rushed or interrupted sessions, the gain holds (73% → 84%, p &lt; .001) and A vs B still doesn&rsquo;t differ (p = .35).
+            </p>
+            <p>Ratings 4.4–4.6 of 5 in both versions. &ldquo;Very well structured and clear instructions.&rdquo;</p>
+          </At>
+          <p className="px-1 text-[13.5px] leading-snug text-muted">Thin lines: one learner each, 9 auto-scored items; dashed lines went down. Thick line: group mean.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── backups ───────────── */
+
+function SBackupGrid() {
+  const cols = ["Goal", "KCs (KLI type)", "Test items", "Try-it tasks", "Lessons"];
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Backup" title="Goal → KCs → items → practice → lessons" size={48} />
+      <div className="mt-6 grid grid-cols-[260px_1fr_170px_1fr_120px] gap-x-4 gap-y-3">
+        {cols.map((c) => (
+          <span key={c} className="text-[15px] font-semibold text-muted">
+            {c}
+          </span>
+        ))}
+        {GOAL3.map((g, i) => (
+          <div key={g.name} className="contents">
+            <div className="rounded-2xl px-4 py-3" style={{ background: GOAL_C[i].bg, color: GOAL_C[i].fg }}>
+              <p className="text-[15px] font-bold" style={{ color: GOAL_C[i].accent }}>
+                Goal {i + 1}
+              </p>
+              <p className="text-[19px] font-bold leading-tight">{g.name}</p>
+              <p className="mt-1 text-[13px]">Bloom: {g.bloom}</p>
+            </div>
+            <div className="card-quiet flex flex-wrap content-center gap-1.5 rounded-2xl p-3">
+              {g.kcs.map(([kc, t]) => (
+                <span key={kc} className="rounded-full bg-tray px-2.5 py-0.5 text-[15px]">
+                  {kc} <span style={{ color: KT[t] }} className="font-semibold">{t}</span>
+                </span>
+              ))}
+            </div>
+            <div className="card-quiet grid place-items-center rounded-2xl p-3 text-[17px] font-semibold">{g.items}</div>
+            <div className="card-quiet grid content-center rounded-2xl p-3 text-[15px] leading-snug">{g.tries.join(" · ")}</div>
+            <div className="card-quiet grid place-items-center rounded-2xl p-3 text-[17px] font-semibold">{g.lessons}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SBackupCI() {
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Backup" title="Did writing help? B − A, difference in gain" size={48} />
+      <div className="card mt-8 max-w-[1100px] rounded-[26px] px-8 py-6">
+        <p className="text-[17px] text-muted">All 32 learners, and again without the 6 rushed or interrupted sessions. 95% confidence intervals; a bar that crosses zero means no reliable difference.</p>
+        <div className="mt-5">
+          <Forest
+            at={0.4}
+            min={-40}
+            max={30}
+            step={10}
+            rows={[
+              { label: "Factual", sub: "all 32", est: -4.2, lo: -35.2, hi: 26.8, color: "#76645a" },
+              { label: "Factual", sub: "26, cleaned", est: -10.3, lo: -38.0, hi: 17.5, color: "#a58a7c" },
+              { label: "Applied", sub: "all 32", est: 4.2, lo: -9.3, hi: 17.7, color: B_C, gapBefore: true },
+              { label: "Applied", sub: "26, cleaned", est: -2.6, lo: -15.4, hi: 10.3, color: "#e08a76" },
+            ]}
+          />
+        </div>
+        <p className="mt-5 text-[18px] leading-snug">Applied: B +4.2 pts over A (p = .53), the predicted direction; it turns to −2.6 without the flagged sessions.</p>
+      </div>
+    </div>
+  );
+}
+
+function SBackupOutlier() {
+  return (
+    <div className={`relative h-full w-full ${pad}`}>
+      <Head k="Backup" title="One B learner went from 4 to 9 of 9" size={48} />
+      <div className="mt-8 grid grid-cols-[520px_1fr] gap-12">
+        <SlopePanel g="B" at={0.3} color={B_C} mean={[69, 81]} label="B · write, then compare" hl={11} />
+        <div className="grid content-start gap-4 pt-10 text-[22px] leading-snug">
+          <p className="card rounded-[22px] px-6 py-5">
+            The steepest line: <b>4 → 9 of 9</b>, over a session that lasted about <b>39 hours</b>.
+          </p>
+          <p className="card rounded-[22px] px-6 py-5">
+            Without this learner, B gains <b>+9 pts</b>, p = .054. A non-parametric test gives p = .053.
+          </p>
+          <p className="text-[18px] text-muted">B still gains without them, just short of significance. Either way, B did not improve more than A.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const SLIDE_VIEWS: ((p: SlideProps) => React.ReactNode)[] = [
+  S1, S2, S3, S4, S5, S6, SModule, S8, S7, S9, S10, SFlow, SPeople, SResults, S13, S14, S15,
+  SBackupGrid, SBackupCI, SBackupOutlier,
+];
 
 export function SlideView({ index, ...p }: SlideProps & { index: number }) {
   const V = SLIDE_VIEWS[index];

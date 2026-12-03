@@ -145,7 +145,7 @@ export default function Presenter() {
             <div className="flex items-center gap-3">
               <span className={`rounded-full px-3 py-1 text-[14px] font-bold bg-white/10 text-white/80`}>{SPEAKERS[meta.who]}</span>
               <span className="text-[14px] text-white/60 md:hidden">
-                {slide + 1} / {SLIDES.length}
+                {SLIDES[slide].backup ? "Backup" : `${slide + 1} / ${SLIDES.findIndex((s) => s.backup)}`}
               </span>
             </div>
             <span className={`text-[15px] font-semibold tabular-nums ${over ? "text-[#ff8a7a]" : "text-white/70"}`}>
